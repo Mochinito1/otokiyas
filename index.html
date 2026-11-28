@@ -603,6 +603,19 @@ body { background:
 .devam { display: none }
 .mgrup { display: none }
 @media (max-width: 720px) {
+  /* teknik ve site puanı: halkanın yanında kesik not yerine kısa etiket; alt puan kutusu sıkı */
+  .pkart { gap: 8px } .pkart-ust { gap: 10px }
+  .pkart .pkart-ust small { display: none }
+  .pkart-ust::after { content: "Genel puan"; font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap }
+  .pkart-alt { gap: 8px } .pm-ust b { font-size: 14px } .pm small { line-height: 1.3 }
+  /* teknik özellikler: satır satır çizgili liste, birim etiketin altında küçük */
+  .tdl { gap: 0 6px; font-size: 11.5px }
+  .tdl dt, .tdl dd { padding: 4px 0; border-bottom: 1px dashed var(--line); line-height: 1.25 }
+  .tdl dt:last-of-type, .tdl dd:last-of-type { border-bottom: 0 }
+  .tdl dt small { font-size: 9.5px }
+  .tdl dd { align-self: center; font-size: 12px }
+  .tdl dd.en::before { font-size: 7px }
+  .tkay { font-size: 11.5px }
   /* kullanıcı yorumları (ve motor): listeler 3 maddeye kısalır, kapsam notu sarılır */
   .martieksi ul.kisa li:nth-child(n+4) { display: none }
   .martieksi .devam { margin-top: 4px; font-size: 11.5px }
