@@ -1,0 +1,68 @@
+// KıyasOto service worker (deneme sürümü)
+// - Sayfa ve katalog: önce ağ, ağ yoksa son kaydedilen kopya (veri güncel kalsın, çevrimdışı da açılsın)
+// - Fotoğraflar, ikonlar ve yazı tipleri: önce önbellek (bir kez görülen fotoğraf çevrimdışı da görünür)
+// Yollar service worker'ın bulunduğu klasöre göredir: kökte (localhost) de GitHub Pages alt klasöründe de çalışır.
+// SURUM değişince eski önbellekler silinir.
+const SURUM = "kiyasoto-v3";
+const KABUK = SURUM + "-kabuk", FOTO = SURUM + "-foto", FONT = SURUM + "-font";
+const KOK = new URL("./", self.location).pathname; // ör. "/" ya da "/kiyasoto/"
+const yol = p => KOK + p;
+const KABUK_DOSYA = ["", "pwa/manifest.webmanifest", "pwa/ikon-192.png", "pwa/ikon-512.png", "pwa/ikon.svg"].map(yol);
+const FOTO_SINIR = 400; // telefonda yer kaplamasın: en eski fotoğraflar silinir
+
+self.addEventListener("install", e => {
+  // katalog da ilk ziyarette kaydedilir (sayfa onu service worker devreye girmeden yüklüyor); başarısız olsa kurulum yine tamamlanır
+  e.waitUntil(caches.open(KABUK).then(c => c.addAll(KABUK_DOSYA).then(() => c.add(yol("katalog.json")).catch(() => {}))).then(() => self.skipWaiting()));
+});
+
+self.addEventListener("activate", e => {
+  e.waitUntil(caches.keys()
+    .then(l => Promise.all(l.filter(k => k.startsWith("kiyasoto-") && !k.startsWith(SURUM)).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+
+// önce ağ (zaman aşımıyla), olmazsa önbellek
+async function onceAg(req, anahtar, sure = 6000) {
+  const c = await caches.open(KABUK);
+  try {
+    const r = await Promise.race([fetch(req), new Promise((_, red) => setTimeout(() => red(new Error("zaman aşımı")), sure))]);
+    if (r.ok) c.put(anahtar, r.clone());
+    return r;
+  } catch (hata) {
+    const k = await c.match(anahtar);
+    if (k) return k;
+    throw hata;
+  }
+}
+
+// önce önbellek; yoksa ağdan alıp kaydet
+async function onceOnbellek(req, ad, sinir) {
+  const c = await caches.open(ad);
+  const k = await c.match(req);
+  if (k) return k;
+  const r = await fetch(req);
+  if (r.ok || r.type === "opaque") {
+    await c.put(req, r.clone());
+    if (sinir) c.keys().then(l => { if (l.length > sinir) l.slice(0, l.length - sinir).forEach(x => c.delete(x)); });
+  }
+  return r;
+}
+
+self.addEventListener("fetch", e => {
+  const req = e.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+
+  if (url.origin === location.origin && url.pathname.startsWith(KOK)) {
+    const p = url.pathname.slice(KOK.length); // köke göre yol
+    // sayfa: adres çubuğundaki #karşılaştırma korunur, sorgu (?kaynak=pwa) önbellekte tek kopya
+    if (req.mode === "navigate") return e.respondWith(onceAg(req, yol("")));
+    if (p === "katalog.json") return e.respondWith(onceAg(req, yol("katalog.json"), 15000));
+    if (p.startsWith("foto/")) return e.respondWith(onceOnbellek(req, FOTO, FOTO_SINIR));
+    if (p.startsWith("pwa/")) return e.respondWith(onceOnbellek(req, KABUK));
+    return;
+  }
+  if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
+    e.respondWith(onceOnbellek(req, FONT));
+  }
+});

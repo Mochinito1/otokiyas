@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "KıyasOto · İkinci el araç karşılaştırma (Deneme)",
+  "short_name": "KıyasOto",
+  "description": "İkinci el araçları teknik veri, piyasa değeri, maliyet, kronik sorunlar ve güvenlik açısından yan yana karşılaştırın. Deneme sürümü.",
+  "lang": "tr",
+  "dir": "ltr",
+  "start_url": "../?kaynak=pwa",
+  "scope": "../",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0A0F15",
+  "theme_color": "#0A0F15",
+  "categories": ["auto", "shopping", "utilities"],
+  "icons": [
+    { "src": "ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "ikon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "ikon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,1698 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="pwa/manifest.webmanifest">
+<meta name="theme-color" content="#F4F6F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A0F15" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="pwa/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KıyasOto">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="İkinci el araçları teknik veri, piyasa değeri, maliyet, kronik sorunlar ve güvenlik açısından yan yana karşılaştırın.">
+<style>body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}</style>
+</head><body><title>KıyasOto Karşılaştırma</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='8' fill='%230F7B83'/%3E%3CclipPath id='l'%3E%3Crect width='14' height='28'/%3E%3C/clipPath%3E%3Cg transform='translate(0 -1)'%3E%3Cpath d='M4.2 18.2v-2.6c0-.9.6-1.6 1.4-1.8l2.9-.6 2.5-3.1c.5-.6 1.2-.9 2-.9h4.4c.8 0 1.5.3 2 .9l2.6 3.1 2.2.5c.9.2 1.6 1 1.6 1.9v2.6' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M4.2 18.2v-2.6c0-.9.6-1.6 1.4-1.8l2.9-.6 2.5-3.1c.5-.6 1.2-.9 2-.9h4.4c.8 0 1.5.3 2 .9l2.6 3.1 2.2.5c.9.2 1.6 1 1.6 1.9v2.6z' fill='%23fff' clip-path='url(%23l)'/%3E%3Cpath d='M14 6.5v15' stroke='%23fff' stroke-width='1.4' stroke-linecap='round' stroke-dasharray='1.6 2'/%3E%3Ccircle cx='9.2' cy='19' r='2.4' fill='%230F7B83' stroke='%23fff' stroke-width='1.6'/%3E%3Ccircle cx='18.8' cy='19' r='2.4' fill='%230F7B83' stroke='%23fff' stroke-width='1.6'/%3E%3C/g%3E%3C/svg%3E">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: sol sabit etiket sütunu + araç başına bir sütun; bölümler kart içinde satırlar halinde */
+:root {
+  --bg: #F4F6F9; --surface: #FFFFFF; --surface-2: #EEF2F6; --ink: #0F1723; --muted: #5D6B7A; --line: #E4E9EF;
+  --accent: #0F7B83; --accent-ink: #FFFFFF; --accent-soft: #E0F1F1;
+  --good: #1F8A4C; --good-soft: #E3F4EA; --warn: #B4780A; --warn-soft: #FBF0D9; --bad: #C23A2E; --bad-soft: #FBE5E2;
+  --shadow: 0 1px 2px rgb(15 23 35 / .04), 0 12px 32px -12px rgb(15 23 35 / .12);
+  --f: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --lab-w: 176px; --col-w: 232px; --r: 18px; --px: 20px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0A0F15; --surface: #111821; --surface-2: #19222D; --ink: #E8EDF2; --muted: #93A1AF; --line: #212C39;
+  --accent: #4CC0C6; --accent-ink: #062226; --accent-soft: #123236;
+  --good: #52C77F; --good-soft: #13291D; --warn: #E6B249; --warn-soft: #2E2513; --bad: #F0776B; --bad-soft: #341B19;
+  --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 16px 40px -16px rgb(0 0 0 / .6); color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0A0F15; --surface: #111821; --surface-2: #19222D; --ink: #E8EDF2; --muted: #93A1AF; --line: #212C39;
+  --accent: #4CC0C6; --accent-ink: #062226; --accent-soft: #123236;
+  --good: #52C77F; --good-soft: #13291D; --warn: #E6B249; --warn-soft: #2E2513; --bad: #F0776B; --bad-soft: #341B19;
+  --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 16px 40px -16px rgb(0 0 0 / .6); color-scheme: dark }
+
+* { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.55 var(--f); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px }
+.wrap { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px }
+.wrap > * { min-width: 0 }
+h1, h2, h3 { text-wrap: balance; margin: 0; letter-spacing: -.02em }
+button, select, input { font: inherit; color: inherit }
+a { color: inherit }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+
+/* üst bar */
+.top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px 24px; padding: 14px 0;
+  background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px) }
+.logo { font-weight: 800; font-size: 21px; letter-spacing: -.03em; display: flex; align-items: center; gap: 8px; white-space: nowrap }
+/* simge: yandan otomobil, ortadan ikiye bölünmüş (sol dolu, sağ çizgi) → iki aracı karşılaştırma */
+.logo svg { width: 30px; height: 30px; flex: none; display: block }
+.logo svg .z { fill: var(--accent) } .logo svg .c { color: var(--accent-ink) }
+.logo b { color: var(--accent) }
+.search { position: relative; flex: 1 1 auto; max-width: 520px; margin-left: auto }
+.search input { width: 100%; padding: 11px 16px 11px 40px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238896a4' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m14 14-3.2-3.2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: 14px center; transition: border-color .15s, box-shadow .15s }
+.search input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft) }
+.sugg { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 6px); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); padding: 6px }
+.sugg button { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 8px 10px; background: none; border: 0; border-radius: 10px; cursor: pointer; font-weight: 600 }
+.sugg button:hover, .sugg button:focus-visible { background: var(--surface-2) }
+.sugg small { color: var(--muted); font-weight: 400; margin-left: auto }
+.sugg img { width: 64px; height: 40px; object-fit: cover; border-radius: 7px; flex: none; background: var(--surface-2) }
+
+/* giriş */
+.intro { display: grid; gap: 12px; padding-top: 12px }
+.badge { justify-self: start; font-size: 12px; font-weight: 600; color: var(--warn); background: var(--warn-soft); padding: 5px 12px; border-radius: 99px }
+.intro h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.05; font-weight: 800; max-width: 18ch }
+.intro p { margin: 0; color: var(--muted); max-width: 62ch; font-size: 15.5px }
+.stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px }
+.stats span { font-size: 13px; font-weight: 600; background: var(--surface); border: 1px solid var(--line); padding: 6px 12px; border-radius: 99px }
+.stats b { color: var(--accent) }
+
+/* kıyas kartı */
+.cmp { overflow-x: auto; border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow); border: 1px solid var(--line) }
+.grid { display: grid; grid-template-columns: var(--lab-w) repeat(var(--n), minmax(var(--col-w), 1fr)); min-width: calc(var(--lab-w) + var(--n) * var(--col-w)) }
+/* Tüm hücreler aynı yatay iç boşlukla; veri satırlarında içerik dikeyde ortalı */
+.lab, .cell { padding: 14px var(--px); border-top: 1px solid var(--line); min-width: 0 }
+.lab:not(.hl), .cell:not(.hc) { display: flex; flex-direction: column; justify-content: center; min-height: 66px }
+.lab { position: sticky; left: 0; z-index: 2; background: var(--surface); color: var(--muted); font-size: 13px; font-weight: 600 }
+.lab small { display: block; font-weight: 400; font-size: 12px; opacity: .85 }
+.cell { font-weight: 500 }
+.sec { grid-column: 1 / -1; padding: 30px var(--px) 14px; border-top: 1px solid var(--line); scroll-margin-top: 150px }
+.sec h2 { font-size: 20px; font-weight: 800; position: sticky; left: var(--px); display: inline-flex; align-items: center; gap: 10px }
+.sec h2::before { content: ""; width: 4px; height: 18px; border-radius: 2px; background: var(--accent) }
+.sec p { margin: 4px 0 0; font-size: 13px; color: var(--muted); position: sticky; left: var(--px); max-width: 70ch }
+.best { background: var(--good-soft); font-weight: 700 }
+
+/* araç başlıkları: foto / atıf / ad / puan / seçim ayrı satırlar, böylece her sütunda aynı hizada */
+.hl, .hc { border-top: 0; padding-block: 6px }
+.hl.first, .hc.first { padding-top: var(--px) }
+.hl.last, .hc.last { padding-bottom: var(--px) }
+.hl.first { font-size: 11.5px; text-transform: uppercase; letter-spacing: .1em; display: flex; align-items: flex-end }
+.hc { display: flex; flex-direction: column; justify-content: flex-start }
+.addcell { justify-content: stretch }
+.photo { margin: 0; position: relative }
+.photo img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 14px; background: var(--surface-2); display: block }
+.credit { font-size: 10.5px; line-height: 1.4; color: var(--muted); font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.credit .twin { color: var(--warn) }
+.meta { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px }
+.meta span { font-size: 11.5px; font-weight: 600; color: var(--muted); background: var(--surface-2); padding: 2px 8px; border-radius: 6px }
+.photo .rm { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 50%; border: 0; cursor: pointer;
+  background: rgb(10 15 21 / .55); color: #fff; font-size: 17px; line-height: 1; display: grid; place-items: center;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: background .15s }
+.photo .rm:hover { background: var(--bad) }
+.hc .bm { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .1em }
+.hc h3 { font-size: 24px; line-height: 1.1; font-weight: 800; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.hc .var { font-size: 13px; color: var(--muted); margin-top: 4px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.overall { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); height: 74px; position: relative }
+.overall.none { padding-left: 16px }
+.overall .winner { position: absolute; top: -9px; right: 10px; box-shadow: 0 0 0 3px var(--surface) }
+.overall:has(.winner) { padding-top: 18px; height: auto; min-height: 74px }
+.ring { --p: 0; --c: var(--accent); width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: conic-gradient(var(--c) calc(var(--p) * 1%), color-mix(in srgb, var(--muted) 18%, transparent) 0) }
+.ring span { width: 44px; height: 44px; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; font-weight: 800; font-size: 18px }
+.overall small { color: var(--muted); font-size: 12px; line-height: 1.4 }
+.overall small b { color: var(--ink); display: block; font-size: 13px }
+.winner { font-size: 11.5px; font-weight: 700; color: var(--good); background: var(--good-soft); padding: 4px 10px; border-radius: 99px; justify-self: start }
+.pick { display: grid; gap: 8px }
+.pick select { width: 100%; appearance: none; -webkit-appearance: none; padding: 10px 34px 10px 12px; border: 1px solid transparent; border-radius: 10px;
+  background: var(--surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%238896a4' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E") no-repeat right 12px center;
+  font-size: 13px; font-weight: 600; cursor: pointer; text-overflow: ellipsis; transition: border-color .15s }
+.pick select:hover { border-color: var(--line) }
+.pick select:focus { outline: none; border-color: var(--accent) }
+.step { display: grid; gap: 3px }
+.step > span { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted) }
+.step.off { opacity: .45 }
+.step.off select { cursor: not-allowed }
+.ph-img { width: 100%; aspect-ratio: 16 / 10; border-radius: 14px; border: 2px dashed var(--line); display: grid; place-items: center;
+  color: var(--muted); font-weight: 700; letter-spacing: .04em; background: var(--surface-2) }
+.pk { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 6px; background: var(--accent-soft) !important; color: var(--accent) !important; align-self: flex-start }
+.pk.endolu { background: var(--good-soft) !important; color: var(--good) !important }
+.wait h3 { color: var(--muted) }
+.yes { color: var(--good); font-weight: 800; font-size: 16px }
+.cell b { font-weight: 700 }
+.opt { font-size: 12px; font-weight: 700; color: var(--warn); background: var(--warn-soft); padding: 2px 8px; border-radius: 6px; align-self: flex-start }
+.full summary { cursor: pointer; font-weight: 700; color: var(--accent) }
+.full h4 { margin: 12px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted) }
+.full ul { margin: 0; padding-left: 16px; display: grid; gap: 3px; font-size: 12.5px; font-weight: 500 }
+.full em { color: var(--muted); font-style: normal; font-size: 11.5px }
+.full .src { font-size: 11px; color: var(--muted); margin: 10px 0 0; overflow-wrap: anywhere }
+.no { color: var(--muted); opacity: .6 }
+.empty { display: grid; place-items: center; align-content: center; text-align: center; gap: 14px; color: var(--muted); border: 2px dashed var(--line);
+  border-radius: 14px; padding: 24px 16px; min-height: 100%; font-weight: 600 }
+.empty .plus { width: 44px; height: 44px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-size: 26px; font-weight: 400 }
+.empty .pick { width: 100% }
+
+/* puan çubukları */
+.bar { display: flex; align-items: center; gap: 12px }
+.bar .track { flex: 1; height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden }
+.bar .fill { height: 100%; border-radius: 99px }
+.bar b { font-weight: 800; font-size: 16px; min-width: 30px; flex: none; white-space: nowrap; overflow-wrap: normal; text-align: right }
+
+/* kronik sorunlar */
+.issues { display: grid; gap: 12px }
+.issue { display: grid; gap: 4px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border-left: 3px solid var(--sev) }
+.issue .t { font-weight: 700; font-size: 13.5px; line-height: 1.35 }
+.issue .m { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px 10px; font-weight: 500 }
+.issue .m.src-list { flex-direction: column; gap: 3px }
+.src-col { display: grid; gap: 4px; font-size: 12.5px }
+button.tag.motor-ara { border: 1px solid var(--line, rgba(127,127,127,.3)); background: var(--surface-2); color: inherit; cursor: pointer; font: inherit; font-size: 12px }
+button.tag.motor-ara:hover { border-color: var(--accent) }
+.sev { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--sev) }
+.share { height: 4px; background: color-mix(in srgb, var(--muted) 15%, transparent); border-radius: 99px; overflow: hidden; margin-top: 4px }
+.share i { display: block; height: 100%; background: var(--sev); border-radius: 99px }
+.big { font-weight: 800; font-size: 18px; letter-spacing: -.02em; line-height: 1.25 }
+.lab, .cell { overflow-wrap: anywhere; hyphens: auto }
+/* bölümler ayrı kartlar gibi: üstte sayfa zemini rengiyle boşluk, başlık şeridi renkli */
+.sec { border-top: 0; padding-top: 58px; scroll-margin-top: 130px;
+  background: linear-gradient(to bottom, var(--bg) 0 32px, var(--accent) 32px 35px, color-mix(in srgb, var(--accent) 13%, var(--surface)) 35px 100%) !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)) }
+.sec h2 { font-size: 21px }
+.sec h2::before { width: 5px; height: 22px }
+.sec + .lab, .sec + .altb { border-top: 0 }
+.altb { background: color-mix(in srgb, var(--surface-2) 60%, var(--surface)); border-bottom: 1px solid var(--line) }
+.altb + .lab { border-top: 0 }
+/* kronik sorunlar: kırmızı tonlu başlık, özet rozetleri, ağırlığa göre renkli kartlar */
+#bilinen.sec { background: linear-gradient(to bottom, var(--bg) 0 32px, var(--bad) 32px 35px, color-mix(in srgb, var(--bad) 11%, var(--surface)) 35px 100%) !important;
+  border-bottom-color: color-mix(in srgb, var(--bad) 35%, var(--line)) }
+#bilinen h2::before { background: var(--bad) }
+#bilinen h2::after { content: "Dikkat"; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--bad);
+  background: var(--bad-soft); padding: 3px 9px; border-radius: 99px; order: 2 }
+.kr-ozet { align-self: flex-start; font-size: 14px; font-weight: 800; padding: 5px 12px; border-radius: 10px; background: var(--warn-soft); color: var(--warn) }
+.kr-ozet.agir { background: var(--bad-soft); color: var(--bad) }
+.kr-ozet.temiz { background: var(--good-soft); color: var(--good) }
+.kr-say { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px }
+.kr-say span { font-size: 11.5px; font-weight: 700; color: var(--sev); background: color-mix(in srgb, var(--sev) 12%, transparent); padding: 2px 8px; border-radius: 6px }
+.nsay { font-style: normal; display: inline-grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; margin-left: 4px; border-radius: 99px;
+  background: var(--bad); color: #fff; font-size: 10px; font-weight: 800; vertical-align: 1px }
+.kr-bos { font-size: 12.5px; font-weight: 600; color: var(--good) }
+.issues { gap: 10px }
+.issue { gap: 5px; padding: 11px 12px; border-left-width: 4px; background: color-mix(in srgb, var(--sev) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--sev) 28%, transparent); border-left: 4px solid var(--sev) }
+.issue .ust { display: flex; align-items: center; justify-content: space-between; gap: 6px }
+.issue .sev { color: #fff; background: var(--sev); padding: 2px 8px; border-radius: 99px; font-size: 10px }
+:root[data-theme="dark"] .issue .sev { color: #0A0F15 }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .issue .sev { color: #0A0F15 } }
+.issue .yil { font-size: 11px; font-weight: 700; color: var(--muted) }
+.issue .t { font-size: 14px; font-weight: 800 }
+.issue details.kaynak summary { cursor: pointer; font-size: 11.5px; font-weight: 700; color: var(--accent) }
+.issue details.kaynak .src-list { margin-top: 4px }
+/* kronik sorunlar: özet kartı, tür rozeti, açıklama, TÜV sıra çubuğu */
+.kroz { display: grid; gap: 6px; justify-items: start } .kroz .kr-say { margin-top: 0 } .kroz small { font-size: 11.5px; color: var(--muted); font-weight: 600 }
+.issue .ust { justify-content: flex-start; flex-wrap: wrap } .issue .yil { margin-left: auto }
+.issue .tur { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 2px 7px; border-radius: 99px; color: var(--muted); background: var(--surface) }
+.issue .tur.belge { color: var(--accent); background: var(--accent-soft) }
+.issue .acik { margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted) }
+.tuv { display: grid; gap: 6px; min-width: 0 }
+.tuv-ust { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px } .tuv-ust b { font-size: 20px; font-weight: 800; white-space: nowrap; overflow-wrap: normal } .tuv-ust span { font-size: 12px; color: var(--muted); font-weight: 600 }
+.tuv-sira { position: relative; height: 6px; border-radius: 99px; background: linear-gradient(90deg, var(--good-soft), var(--warn-soft), var(--bad-soft)); margin: 4px 6px 0 }
+.tuv-sira i { position: absolute; top: -4px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface) }
+.tuv-e { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); font-weight: 600 } .tuv-e span:nth-child(2) { color: var(--ink); font-weight: 700 }
+.tuv .yillar { margin-top: 2px }
+/* en iyi değer: yalnızca soldaki yeşil şerit (yazı ve zemin değişmez) */
+.cell.best { background: none; font-weight: 500; box-shadow: inset 3px 0 0 var(--good) }
+.cell:not(.hc) { font-size: 13.5px; line-height: 1.45 }
+.tags { gap: 4px } .tag { line-height: 1.35 }
+.lab:not(.hl), .cell:not(.hc) { padding-block: 12px; min-height: 56px }
+.sec { padding-bottom: 12px }
+.altb { padding-top: 16px }
+.sub { font-size: 12px; color: var(--muted); font-weight: 500; line-height: 1.4 }
+details.uzun { font-size: 12.5px; color: var(--muted) }
+details.uzun summary { cursor: pointer; list-style: none; color: var(--ink) }
+details.uzun summary::-webkit-details-marker { display: none }
+details.uzun summary::after { content: " Devamı"; color: var(--accent); font-weight: 700; white-space: nowrap }
+details.uzun[open] summary { display: none }
+.ilan { display: grid; grid-template-columns: 1.4fr 1fr; gap: 6px }
+.ilan label { display: grid; gap: 2px; min-width: 0 }
+.ilan span { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted) }
+.ilan input, .kmgir { width: 100%; min-width: 0; padding: 7px 9px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-2); font-size: 13px; font-weight: 700 }
+.ilan input:focus, .kmgir:focus { outline: none; border-color: var(--accent); background: var(--surface) }
+/* maliyet: ayar şeridi (km + pompa fiyatları), yıllık maliyet kartı, garanti */
+.mayar { grid-column: 1 / -1; padding: 14px var(--px); border-top: 1px solid var(--line); background: color-mix(in srgb, var(--surface-2) 55%, var(--surface)) }
+.mayar-ic { position: sticky; left: var(--px); width: min(100%, calc(100vw - 64px)); display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 22px }
+.mkm { display: grid; gap: 4px } .mkm span, .mfiyat > span { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted) }
+.kmgir { width: 130px; color: var(--ink); font-size: 15px; padding: 8px 11px; background: var(--surface) }
+.mfiyat { display: grid; gap: 4px } .mfiyat div { display: flex; flex-wrap: wrap; gap: 6px }
+.mfiyat i { font-style: normal; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--surface); border: 1px solid var(--line); padding: 5px 10px; border-radius: 99px }
+.mfiyat b { color: var(--ink) }
+.mnot { flex: 1 1 260px; margin: 0; font-size: 11.5px; color: var(--muted); line-height: 1.45 }
+.mkart { display: grid; gap: 10px; min-width: 0 }
+.mtop { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px } .mtop small { font-size: 12px; color: var(--muted); font-weight: 600 }
+.moran { display: flex; height: 7px; border-radius: 99px; overflow: hidden; background: var(--surface-2) }
+.moran .y { background: var(--accent) } .moran .m { flex: 1; background: #E8A317 }
+.mdok { display: grid; gap: 8px; padding: 10px; border-radius: 12px; background: var(--surface-2) }
+.mkalem { display: grid; grid-template-columns: 1fr auto; gap: 1px 8px; align-items: baseline; min-width: 0 }
+.mkalem span { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700 } .mkalem b { font-size: 13px; font-weight: 800; white-space: nowrap }
+.mkalem span { white-space: nowrap; overflow-wrap: normal }
+@media (max-width: 720px) { .mkalem { grid-template-columns: minmax(0, 1fr) } .mkalem b { justify-self: start } }
+.mkalem small { grid-column: 1 / -1; font-size: 11.5px; color: var(--muted); line-height: 1.4 }
+.nokta { width: 8px; height: 8px; border-radius: 50%; flex: none } .nokta.y { background: var(--accent) } .nokta.m { background: #E8A317 }
+.mgar { display: grid; gap: 4px; justify-items: start } .mgar small { font-size: 12px; color: var(--muted); font-weight: 600 }
+.rozet.bitti { color: var(--muted); background: var(--surface-2) }
+.karar { margin-top: 8px; display: grid; gap: 2px; padding: 7px 10px; border-radius: 10px; --k: var(--accent); background: color-mix(in srgb, var(--k) 12%, transparent); border-left: 3px solid var(--k) }
+.karar b { color: var(--k); font-size: 13.5px } .karar span { font-size: 12px; color: var(--muted); line-height: 1.35 }
+.karar.good { --k: var(--good) } .karar.warn { --k: var(--warn) } .karar.bad { --k: var(--bad) }
+.kmnot { margin-top: 6px }
+.ilink { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px }
+.ilink a { font-size: 12.5px; font-weight: 700; text-decoration: none; padding: 5px 10px; border-radius: 9px; background: var(--accent-soft); color: var(--accent) }
+.ilink a:hover { background: var(--accent); color: var(--accent-ink) }
+/* motor: motor kartı (başlık, özet, övülen/şikâyet listeleri, katlanır kaynaklar) ve aynı motorlu seriler */
+.mkart2 { display: grid; gap: 10px; min-width: 0 }
+.mbas { display: flex; gap: 10px; align-items: center }
+.mbas-i { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent) }
+.mbas-i svg { width: 19px; height: 19px }
+.mbas b { display: block; font-size: 14px; font-weight: 800; line-height: 1.25 } .mbas small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600 }
+.mozet { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--ink) }
+.martieksi { display: grid; gap: 10px; padding: 10px; border-radius: 12px; background: var(--surface-2) }
+.mbaslik { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em } .mbaslik.iyi { color: var(--good) } .mbaslik.kotu { color: var(--bad) }
+.martieksi ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px }
+.martieksi li { position: relative; padding-left: 18px; font-size: 12px; line-height: 1.4; font-weight: 500 }
+.martieksi li::before { position: absolute; left: 0; top: 0; font-weight: 800 }
+.martieksi li.iyi::before { content: "✓"; color: var(--good) } .martieksi li.kotu::before { content: "✕"; color: var(--bad) }
+.mkay summary, .mdaha summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--accent); list-style: none } .mkay summary::-webkit-details-marker, .mdaha summary::-webkit-details-marker { display: none }
+.mkay summary::before, .mdaha summary::before { content: "▸ " } .mkay[open] summary::before, .mdaha[open] summary::before { content: "▾ " }
+.mkay .src-col { margin-top: 6px }
+.mseri { display: grid; gap: 6px; min-width: 0 } .mdaha .tags { margin-top: 6px }
+/* kart içeren hücreler üstten hizalanır (yan sütundaki uzun kart yüzünden ortada boşluk kalmasın) */
+.cell:has(> .ykart, > .mkart2, > .ncap, > .mkart, > .pdeger, > .pegil, > .pilan, > .issues, > .gdon, > .tuv, > .kroz, > .mseri, > .mgar) { justify-content: flex-start }
+/* puan kartı (halka + alt puanlar) ve gruplu teknik özellik listesi */
+.pkart { display: grid; gap: 10px; min-width: 0 }
+.pkart-ust { display: flex; align-items: center; gap: 10px } .pkart-ust small { font-size: 11.5px; color: var(--muted); font-weight: 600; line-height: 1.35 }
+.ring.kucuk { width: 46px; height: 46px } .ring.kucuk span { width: 37px; height: 37px; font-size: 15px; background: var(--surface) }
+.pkart-alt { display: grid; gap: 9px; padding: 10px; border-radius: 12px; background: var(--surface-2) }
+.pm { display: grid; gap: 3px; min-width: 0 }
+.pm-ust { display: flex; justify-content: space-between; align-items: baseline; gap: 6px } .pm-ust span { font-size: 12.5px; font-weight: 700 }
+.pm-ust b { font-size: 15px; font-weight: 800 } .pm-ust em { font-style: normal; font-size: 11.5px; color: var(--muted) }
+.pm .track { height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 18%, transparent); overflow: hidden } .pm .fill { height: 100%; border-radius: 99px }
+.pm small { font-size: 11.5px; color: var(--muted); line-height: 1.35 }
+.tdl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 10px; margin: 0; min-width: 0; font-size: 12.5px }
+.tdl dt { color: var(--muted); font-weight: 600; min-width: 0 } .tdl dt small { font-size: 10.5px; opacity: .8 }
+.tdl dd { margin: 0; font-weight: 700; text-align: right; white-space: nowrap; overflow-wrap: normal }
+.tdl dd.en { color: var(--good); font-weight: 800 } .tdl dd.en::before { content: "▲ "; font-size: 8px; vertical-align: 2px }
+.tkay { display: grid; gap: 4px; font-size: 12.5px }
+.cell:has(> .pkart, > .tdl, > .tkay) { justify-content: flex-start }
+/* paket donanımı: paket kartı (fiyat, doluluk çubuğu) — çipler .gcip stilini kullanır */
+.dpaket { display: grid; gap: 6px; min-width: 0 }
+.dpaket-ust { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px }
+.dfiyat { font-size: 15px; font-weight: 800; white-space: nowrap } .dfiyat small { font-size: 11px; font-weight: 600; color: var(--muted) }
+.dkay { font-size: 11.5px; color: var(--muted); font-weight: 600 }
+.ddol { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; align-items: baseline; padding: 8px 10px; border-radius: 10px; background: var(--surface-2) }
+.ddol b { font-size: 17px; font-weight: 800 } .ddol span { font-size: 12px; color: var(--muted); font-weight: 600 }
+.ddol-c { grid-column: 1 / -1; height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 18%, transparent); overflow: hidden }
+.ddol-c i { display: block; height: 100%; border-radius: 99px; background: var(--good) }
+.full summary { list-style: none } .full summary::-webkit-details-marker { display: none } .full summary::before { content: "▸ " } .full[open] summary::before { content: "▾ " }
+.cell:has(> .dpaket, > .gcip, > .full) { justify-content: flex-start }
+/* kullanıcı yorumları: alıntı kartı (motor kartının liste ve kaynak stillerini paylaşır) */
+.ykart { display: grid; gap: 10px; min-width: 0 }
+.yalinti { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: var(--accent-soft) }
+.yalinti svg { flex: none; width: 18px; height: 18px; color: var(--accent); margin-top: 1px }
+.yalinti p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--ink); font-weight: 500 }
+.ykapsam { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: -4px }
+/* piyasa değeri: değer kartı (bant), eğilim kartı, ilan kartı */
+.pdeger { display: grid; gap: 6px; min-width: 0 }
+.pbant { position: relative; height: 8px; border-radius: 99px; margin-top: 4px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--good) 55%, transparent), color-mix(in srgb, var(--accent) 70%, transparent) 50%, color-mix(in srgb, var(--warn) 60%, transparent)) }
+.pbant b { position: absolute; left: 50%; top: -3px; width: 4px; height: 14px; margin-left: -2px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 0 2px var(--surface) }
+.pbant-e { display: flex; justify-content: space-between; gap: 6px; font-size: 11px; font-weight: 600; color: var(--muted); white-space: nowrap }
+.pbant-e span:nth-child(2) { color: var(--ink); font-weight: 700 }
+.pegil { display: grid; gap: 6px; min-width: 0 }
+.pegil-k { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px }
+.rozet.kotu { color: var(--bad); background: var(--bad-soft) }
+.pdonem { display: flex; flex-wrap: wrap; gap: 4px }
+.pdonem span { display: grid; font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 8px; background: var(--surface-2); line-height: 1.3 }
+.pdonem em { font-style: normal; font-size: 10px; font-weight: 600; color: var(--muted) }
+.pilan { display: grid; gap: 8px; min-width: 0 } .pilan .karar { margin-top: 0 } .pilan .kmnot { margin-top: 0 }
+.pilan .ilink { align-items: center; margin: 2px 0 0; padding-top: 8px; border-top: 1px dashed var(--line) }
+.pilan .ilink > span { flex-basis: 100%; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted) }
+.pilan .ilink a { font-size: 12px; padding: 4px 9px; white-space: nowrap }
+.bkart-l { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px }
+.bkart { display: flex; gap: 10px; padding: 8px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); min-width: 0 }
+.bkart img { width: 72px; height: 48px; object-fit: cover; border-radius: 8px; flex: none; background: var(--surface-2) }
+.bkart > div { min-width: 0; display: grid; gap: 2px } .bkart b { font-size: 13.5px }
+.bkart .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.bk-alt { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700 } .bk-alt > span:first-child { white-space: nowrap }
+.bk-alt .sc { color: var(--accent-ink); padding: 1px 7px; border-radius: 7px; font-size: 12px; font-weight: 800 }
+.bk-alt .minibtn { margin-left: auto; padding: 3px 9px; font-size: 12px }
+.egilim { display: flex; align-items: center; gap: 10px; margin-bottom: 4px }
+.egilim b { font-size: 17px; font-weight: 800; white-space: nowrap; overflow-wrap: normal } .spark { flex: none; overflow: visible }
+.egilim .sub { overflow-wrap: normal; hyphens: none }
+@media (max-width: 720px) { .spark { width: 80px } }
+.eg { font-weight: 700; color: var(--ink) } .eg.iyi { color: var(--good) } .eg.kotu { color: var(--bad) }
+/* güvenlik: Euro NCAP kartı + aktif güvenlik çipleri */
+.ncap { display: grid; gap: 8px; min-width: 0 }
+.ncap-ust { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px }
+.yildiz { font-size: 21px; letter-spacing: 1px; color: #E8A317; line-height: 1; white-space: nowrap }
+.yildiz i { font-style: normal; color: color-mix(in srgb, var(--muted) 30%, transparent) }
+.ncap-dog { font-size: 12px; font-weight: 700; color: var(--muted); background: var(--surface-2); padding: 3px 9px; border-radius: 99px }
+.rozet { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; white-space: nowrap }
+.rozet.gecerli { color: var(--good); background: var(--good-soft) } .rozet.eski { color: var(--warn); background: var(--warn-soft) }
+.ncp { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 10px; border-radius: 12px; background: var(--surface-2) }
+.ncp-m { display: grid; grid-template-columns: 1fr auto; gap: 3px 6px; align-items: baseline; min-width: 0 }
+.ncp-m span { font-size: 11.5px; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.ncp-m b { font-size: 12.5px; font-weight: 800 }
+.ncp-m .track { grid-column: 1 / -1; height: 5px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 18%, transparent); overflow: hidden }
+.ncp-m .fill { height: 100%; border-radius: 99px }
+@media (max-width: 720px) { .ncp { grid-template-columns: minmax(0, 1fr) } }
+.ncap-not { margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted) }
+.ncap-src { justify-self: start; font-size: 12px; font-weight: 700; color: var(--accent); text-decoration: none } .ncap-src:hover { text-decoration: underline }
+.gdon { display: grid; gap: 8px; min-width: 0 }
+.gdon-ust { display: flex; align-items: center; gap: 6px }
+.gdon-ust b { font-size: 18px; font-weight: 800 } .gdon-ust span { font-size: 12px; color: var(--muted); font-weight: 600 }
+.gseg { display: flex; gap: 3px; margin-left: auto } .gseg i { width: 14px; height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 22%, transparent) }
+.gseg i.var { background: var(--good) } .gseg i.op { background: var(--warn) }
+.gcip { display: flex; flex-wrap: wrap; gap: 5px }
+.gcip span { font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 99px; line-height: 1.35; white-space: nowrap }
+.gcip .var { color: var(--good); background: var(--good-soft) } .gcip .op { color: var(--warn); background: var(--warn-soft) }
+.gcip .yok { color: var(--muted); background: var(--surface-2); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 50%, transparent) }
+.gcip em { font-style: normal; font-weight: 500; opacity: .8 }
+/* kontrol listesi: üç aşama kartı + yasal uyarı (yatay kaydırmada görünür alanda kalır) */
+.kgenel { grid-column: 1 / -1; padding: 16px var(--px) 20px; border-top: 1px solid var(--line) }
+.kic { position: sticky; left: var(--px); width: min(100%, calc(100vw - 64px)); display: grid; gap: 14px }
+.kadimlar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch }
+@media (max-width: 900px) { .kadimlar { grid-template-columns: minmax(0, 1fr) } }
+.kadim { background: var(--surface-2); border: 1px solid var(--line); border-radius: 16px; padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0 }
+.kadim .kadim-bas { all: unset; display: flex; gap: 10px; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--line); cursor: default }
+.kadim-say, .kadim-bas > svg { display: none }
+.kadim-i { flex: none; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent) }
+.kadim-i svg { width: 19px; height: 19px }
+.kadim h3 { font-size: 14.5px; font-weight: 800; letter-spacing: -.01em }
+.kadim-adim { display: block; font-style: normal; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--accent) }
+/* aşamalar arası ok: kartlar sırayla izlenen adımlar */
+.kadim { position: relative }
+@media (min-width: 901px) { .kadim:not(:last-child)::after { content: ""; position: absolute; top: 28px; right: -11px; width: 10px; height: 10px; z-index: 1;
+  border-top: 2px solid var(--accent); border-right: 2px solid var(--accent); transform: rotate(45deg); opacity: .7 } }
+.kadim:last-child { background: color-mix(in srgb, var(--accent) 6%, var(--surface-2)); border-color: color-mix(in srgb, var(--accent) 30%, var(--line)) }
+.kadim-bas small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600 }
+.kadim ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px }
+.kadim li { display: flex; gap: 10px; align-items: flex-start; min-width: 0 }
+.kno { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 800; color: var(--accent);
+  background: var(--surface); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)) }
+.kadim li b { display: block; font-size: 13px; font-weight: 700; line-height: 1.3 }
+.kadim li p { margin: 2px 0 0; font-size: 12px; color: var(--muted); line-height: 1.45 }
+.yasal-kutu { display: flex; gap: 10px; align-items: flex-start; padding: 11px 14px; border-radius: 12px; background: var(--warn-soft);
+  border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent); font-size: 12.5px; line-height: 1.5; color: var(--ink) }
+.yasal-kutu svg { flex: none; width: 18px; height: 18px; color: var(--warn); margin-top: 1px }
+.yasal-kutu b { display: block; color: var(--warn); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 2px }
+.yasal { font-size: 12px; color: var(--muted); line-height: 1.5; padding: 4px 6px 0; max-width: 90ch }
+.yillar { display: flex; flex-wrap: wrap; gap: 4px }
+.yillar span { display: grid; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 8px; background: var(--surface-2); line-height: 1.3 }
+.yillar em { font-style: normal; font-size: 10.5px; font-weight: 600; color: var(--muted) }
+.yillar .on { background: var(--accent-soft); color: var(--accent) }
+.yillar .on em { color: var(--accent) }
+
+/* yorumlar */
+.stars { color: var(--warn); letter-spacing: 1px }
+.tags { display: flex; flex-wrap: wrap; gap: 6px }
+.tag { font-size: 12px; padding: 3px 10px; border-radius: 99px; font-weight: 600 }
+.tag.p { background: var(--good-soft); color: var(--good) }
+.tag.n { background: var(--bad-soft); color: var(--bad) }
+blockquote { margin: 0; font-size: 13.5px; line-height: 1.5; font-weight: 500 }
+blockquote footer { font-size: 12px; color: var(--muted); margin-top: 6px; font-weight: 400 }
+.delta-down { color: var(--bad); font-weight: 700 }
+.delta-up { color: var(--good); font-weight: 700 }
+
+details.how { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 22px; box-shadow: var(--shadow) }
+details.how summary { cursor: pointer; font-weight: 700; font-size: 16px }
+details.how ol { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 8px; max-width: 80ch; color: var(--muted) }
+details.how b { color: var(--ink) }
+
+/* ---------- 2026 görünüm: arka plan, giriş kartı, gezinme, araç şeridi ---------- */
+body { background:
+  radial-gradient(1200px 520px at 12% -120px, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+  radial-gradient(900px 480px at 100% -80px, color-mix(in srgb, #6D5DFC 12%, transparent), transparent 70%), var(--bg); background-attachment: fixed }
+.top { border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent) }
+.iconbtn { flex: none; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); cursor: pointer;
+  display: grid; place-items: center; color: var(--muted); transition: border-color .15s, color .15s }
+.iconbtn:hover { border-color: var(--accent); color: var(--accent) }
+.iconbtn svg { width: 18px; height: 18px }
+.hero { position: relative; overflow: hidden; display: grid; gap: 14px; padding: 30px 30px 26px; border-radius: 26px; border: 1px solid var(--line);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, var(--surface)) 0%, var(--surface) 55%, color-mix(in srgb, #6D5DFC 10%, var(--surface)) 100%);
+  box-shadow: var(--shadow) }
+/* başlık: iki sabit satır (kelime ortadan bölünmez, ekran genişliğine göre satır kırılımı değişmez) */
+.hero h1 { font-size: clamp(30px, 4.6vw, 48px); line-height: 1.08; font-weight: 800; letter-spacing: -.03em }
+.hero h1 span { display: block; color: var(--accent) }
+.hero p { margin: 0; color: var(--muted); max-width: 64ch; font-size: 15px }
+.hero .badge { font-weight: 600 }
+/* kompakt giriş: tek sütun, başlık tek satır (dar ekranda iki satır) */
+.hero { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 20px 26px }
+.hero h1 { font-size: clamp(22px, 2.9vw, 34px); line-height: 1.15; font-variant-numeric: normal; letter-spacing: -.025em }
+.hero h1 span { display: inline }
+.hero p { font-size: 14px; max-width: none; text-wrap: pretty }
+.hero .badge { font-size: 11.5px; padding: 4px 10px }
+/* giriş: üstte başlık, altta solda tanıtım + özellik listesi, sağda bütçe kartı; öneriler tam genişlikte */
+.hero { grid-template-columns: minmax(0, 1fr) minmax(0, 320px) !important; gap: 14px 24px !important }
+.hero-bas, .bsonuc { grid-column: 1 / -1 } .hero-bas { display: grid; gap: 8px; justify-items: start }
+.hero-sol { display: grid; gap: 12px; align-content: start } .hero-sol p { margin: 0 }
+.hero-ozellik { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+.hero-ozellik li { position: relative; display: grid; gap: 1px; padding: 9px 12px 9px 34px; border-radius: 12px; background: color-mix(in srgb, var(--surface) 75%, transparent); border: 1px solid var(--line) }
+.hero-ozellik li::before { content: "✓"; position: absolute; left: 11px; top: 9px; width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 10px; font-weight: 800; color: var(--accent-ink); background: var(--accent) }
+.hero-ozellik b { font-size: 13px; font-weight: 700 } .hero-ozellik span { font-size: 11.5px; color: var(--muted) }
+/* giriş iki sütunu eşit yükseklikte; bütçe kartı kompakt */
+.hero { align-items: stretch !important }
+.hero-sol { grid-template-rows: auto 1fr } .hero-ozellik { grid-auto-rows: 1fr }
+.hero-ozellik li { align-content: center }
+.butce { display: grid; gap: 10px; align-content: space-between; padding: 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow) }
+.butce-bas { all: unset; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; cursor: default } .butce-bas svg { display: none } .butce-bas b { font-size: 15px; font-weight: 800 } .butce-bas small { font-size: 12px; color: var(--muted); font-weight: 600 }
+.bform { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end }
+.bform .genis { grid-column: span 2 }
+.bform label { display: grid; gap: 3px; min-width: 0 }
+.bform span { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.bform input, .bform select { width: 100%; height: 36px; padding: 0 8px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-2); font-size: 13px; font-weight: 600; text-overflow: ellipsis }
+.bform input:focus, .bform select:focus { outline: none; border-color: var(--accent) }
+.bbtn { height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: var(--accent); color: var(--accent-ink); font-weight: 800; cursor: pointer; font-size: 14px }
+.bbtn:hover { filter: brightness(1.05) }
+.bnot { margin: 0; font-size: 11px; color: var(--muted); line-height: 1.4 }
+.bsonuc:empty { display: none } .bsonuc { padding-top: 4px }
+@media (max-width: 900px) { .hero { grid-template-columns: minmax(0, 1fr) !important } }
+@media (max-width: 720px) { .hero-ozellik { gap: 6px } .hero-ozellik span { display: none } .hero-ozellik li { padding: 7px 8px 7px 30px } .hero-ozellik li::before { left: 9px; top: 8px }
+  .hero-ozellik b { font-size: 12px; line-height: 1.3 } }
+@media (max-width: 720px) { .hero { padding: 16px } .hero h1 span { display: block } }
+/* mobil giriş: kısa rozet, özellikler kutusuz iki sütunlu liste, bütçe formu dokununca açılır */
+@media (max-width: 720px) {
+  .hero { gap: 12px !important; padding: 16px 16px 14px !important; border-radius: 20px }
+  .hero-bas { gap: 6px } .hero .badge { font-size: 11px; padding: 3px 9px }
+  .hero h1 { font-size: 25px; line-height: 1.15 }
+  .hero-sol { gap: 10px } .hero-sol p { font-size: 13px; line-height: 1.45 }
+  .hero-ozellik { gap: 7px 10px; grid-auto-rows: auto }
+  .hero-ozellik li { padding: 0 0 0 21px; border: 0; background: none; border-radius: 0; align-content: start }
+  .hero-ozellik li::before { left: 0; top: 1px; width: 15px; height: 15px; font-size: 9px }
+  .hero-ozellik b { font-size: 12.5px; font-weight: 600; line-height: 1.35 }
+  .butce { padding: 0; gap: 0; border-radius: 14px; box-shadow: none; background: var(--surface-2) }
+  .butce-bas { cursor: pointer; padding: 12px 14px; align-items: center; flex-wrap: nowrap }
+  .butce-bas b { font-size: 14px; white-space: nowrap } .butce-bas small { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  .butce-bas svg { display: block; flex: none; width: 18px; height: 18px; margin-left: auto; color: var(--accent); transition: transform .2s }
+  .butce-bas:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 14px }
+  .butce:not(.acik) .bform, .butce:not(.acik) .bnot { display: none }
+  .butce.acik .butce-bas svg { transform: rotate(180deg) }
+  .butce.acik .bform { padding: 0 14px } .butce.acik .bnot { padding: 10px 14px 14px }
+  .butce .bform input, .butce .bform select { background: var(--surface) }
+}
+/* araç çubuğu + bölüm menüsü (yapışkan) */
+.bar2 { position: sticky; top: 69px; z-index: 15; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 8px 10px;
+  border-radius: 16px; background: color-mix(in srgb, var(--surface) 86%, transparent); border: 1px solid var(--line);
+  backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); box-shadow: var(--shadow) }
+/* menü: tüm başlıklar sığar (kaydırma yok); dar ekranda satıra kırılır */
+.secnav { display: flex; flex-wrap: wrap; gap: 2px; flex: 1 1 auto; min-width: 0; justify-content: space-between }
+.bar2 { flex-wrap: nowrap; padding: 6px 8px; gap: 6px }
+.bar2 .toggle { flex: none; border-left: 1px solid var(--line); border-radius: 0 10px 10px 0; padding-left: 12px }
+.secnav::-webkit-scrollbar { display: none }
+.secnav button { white-space: nowrap; border: 0; background: none; cursor: pointer; font-size: clamp(11px, 1.08vw, 13.5px); font-weight: 600; color: var(--muted);
+  padding: 7px clamp(3px, .55vw, 11px); border-radius: 10px; transition: background .15s, color .15s }
+.bar2 .toggle, .bar2 .minibtn { font-size: clamp(11.5px, 1.15vw, 13.5px); flex: none }
+.bar2 .minibtn { padding: 6px clamp(7px, .8vw, 11px) }
+.secnav button:hover { color: var(--ink); background: var(--surface-2) }
+.secnav button.on { color: var(--accent-ink); background: var(--accent) }
+.gizli { display: none !important }
+.tools { display: flex; gap: 6px; align-items: center; margin-left: auto }
+.toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; padding: 6px 10px; border-radius: 10px; user-select: none }
+.toggle input { appearance: none; -webkit-appearance: none; width: 34px; height: 20px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); position: relative; cursor: pointer; transition: background .15s; margin: 0 }
+.toggle input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--muted); transition: transform .15s, background .15s }
+.toggle input:checked { background: var(--accent); border-color: var(--accent) }
+.toggle input:checked::after { transform: translateX(14px); background: var(--accent-ink) }
+.toggle:hover { color: var(--ink) }
+.minibtn { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 6px 10px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; gap: 6px; align-items: center }
+.minibtn:hover { border-color: var(--accent); color: var(--accent) }
+.minibtn svg { width: 15px; height: 15px }
+.minibtn em { font-style: normal }
+/* kompakt araç şeridi: araç başlıkları ekrandan çıkınca alttan görünür */
+.mini { position: fixed; left: 50%; bottom: 16px; transform: translate(-50%, 140%); z-index: 25; display: flex; gap: 6px; padding: 6px; border-radius: 18px;
+  background: color-mix(in srgb, var(--surface) 90%, transparent); border: 1px solid var(--line); box-shadow: 0 18px 40px -16px rgb(0 0 0 / .45);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: transform .25s ease; max-width: calc(100vw - 24px); overflow-x: auto }
+.mini.on { transform: translate(-50%, 0) }
+.mini { scrollbar-width: none } .mini::-webkit-scrollbar { display: none }
+.mini .c, .mini .sc, .mini .n { flex: none } .mini .c small { max-width: 150px; overflow: hidden; text-overflow: ellipsis }
+@media (max-width: 1100px) { .bar2 .minibtn em { display: none } .bar2 .toggle { padding-left: 8px; gap: 6px } }
+@media (max-width: 1100px) { .mini .c small { display: none } .mini .c img { width: 36px; height: 26px } }
+.mini .c { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border-radius: 13px; background: var(--surface-2); white-space: nowrap; cursor: pointer; border: 0; font: inherit; color: inherit }
+.mini .c img { width: 44px; height: 30px; object-fit: cover; border-radius: 9px }
+.mini .c b { font-size: 13px } .mini .c small { display: block; font-size: 11px; color: var(--muted); font-weight: 500; line-height: 1.2 }
+.mini .n { width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 11px; font-weight: 800; display: grid; place-items: center; flex: none }
+.mini .sc { font-weight: 800; font-size: 14px; padding: 2px 8px; border-radius: 8px; color: var(--accent-ink) }
+/* katlanabilir bölüm başlığı */
+.sec-t { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; position: sticky; left: var(--px) }
+.sec-t:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px }
+.sec-t .chev { width: 26px; height: 26px; border-radius: 8px; background: var(--surface-2); display: grid; place-items: center; color: var(--muted); transition: transform .2s }
+.sec-t .chev svg { width: 14px; height: 14px }
+.sec.kapali .chev { transform: rotate(-90deg) }
+.sec.kapali p { display: none }
+.sec .say { font-size: 12px; font-weight: 600; color: var(--muted); background: var(--surface-2); padding: 2px 8px; border-radius: 99px }
+.sec { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 5%, transparent), transparent 80%) }
+.grid.fark .ayni { display: none }
+.altb { grid-column: 1 / -1; padding: 20px var(--px) 8px; border-top: 1px solid var(--line) }
+.altb h3 { font-size: 15px; font-weight: 800; position: sticky; left: var(--px); display: inline-block; color: var(--accent) }
+.altb p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); position: sticky; left: var(--px); max-width: 70ch }
+.lab, .cell { transition: background .12s }
+.cmp { border-radius: 22px }
+.photo img { border-radius: 16px }
+.overall { background: linear-gradient(135deg, var(--surface-2), color-mix(in srgb, var(--surface-2) 70%, var(--surface))) }
+/* araç kartı: atıf fotoğrafın altına bindirilir, iki puan yan yana, seçim kutuları sıkışık ızgarada */
+.photo .credit { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 10px 6px; border-radius: 0 0 16px 16px;
+  background: linear-gradient(transparent, rgb(0 0 0 / .62)); color: rgb(255 255 255 / .82); font-size: 10px }
+.photo .credit a { color: #fff } .photo .credit .twin { color: #FFD27A }
+.skor2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+.skor { position: relative; display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 12px; min-width: 0;
+  background: linear-gradient(135deg, var(--surface-2), color-mix(in srgb, var(--surface-2) 70%, var(--surface))) }
+.skor.none { display: block; grid-column: auto }
+.skor2 > .skor.none:only-child { grid-column: 1 / -1 }
+.ring.k { width: 42px; height: 42px } .ring.k span { width: 34px; height: 34px; font-size: 15px }
+.skor small { font-size: 11px; color: var(--muted); line-height: 1.3; min-width: 0 } .skor small b { display: block; font-size: 12.5px; color: var(--ink) }
+.skor .winner { position: absolute; top: -8px; right: 8px; font-size: 10px; padding: 2px 7px; box-shadow: 0 0 0 3px var(--surface) }
+.pick { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px }
+.pick .step:nth-child(1), .pick .step:nth-child(2) { grid-column: span 3 }
+.pick .step:nth-child(3) { grid-column: span 2 } .pick .step:nth-child(4) { grid-column: span 4 } .pick .step:nth-child(5) { grid-column: span 6 }
+.pick select { padding: 9px 28px 9px 10px; background-position: right 9px center }
+@media (max-width: 720px) { .skor2 { grid-template-columns: minmax(0, 1fr) } .pick .step:nth-child(n) { grid-column: span 6 } }
+.toast { position: fixed; top: 84px; left: 50%; transform: translateX(-50%); z-index: 40; background: var(--ink); color: var(--bg); font-weight: 600; font-size: 13px;
+  padding: 8px 14px; border-radius: 10px; opacity: 0; pointer-events: none; transition: opacity .2s }
+.toast.on { opacity: 1 }
+
+@media (max-width: 720px) {
+  :root { --lab-w: 112px; --col-w: 200px }
+  .top { flex-wrap: wrap } .search { flex-basis: 100%; margin-left: 0; order: 3 }
+  :root { --px: 12px } .lab { font-size: 12px } .hc h3 { font-size: 20px }
+  .hero { padding: 22px 18px; border-radius: 20px }
+  .bar2 { top: 118px; border-radius: 14px; padding: 6px; flex-wrap: wrap }
+  .secnav { justify-content: flex-start } .secnav button { font-size: 12px; padding: 6px 8px }
+  .bar2 { display: flex; flex-wrap: wrap; align-items: center } .secnav { display: contents }
+  .bar2 .toggle { border-left: 0; padding: 6px 8px; font-size: 12px; margin-left: auto }
+  .bar2 .minibtn em { display: none } #tema { margin-left: auto }
+  .toggle { white-space: nowrap } .minibtn span, .minibtn em { display: none } .minibtn { padding: 7px 9px }
+  .mini .c small { display: none }
+  .sec p, .altb p { max-width: calc(100vw - 64px) } .big { font-size: 16px } .cell:not(.hc) { font-size: 13px }
+}
+@media (prefers-reduced-motion: no-preference) { .bar .fill, .share i, .ring { transition: all .35s ease } }
+
+/* ===== MOBİL GÖRÜNÜM (≤720px) =====
+   Üst çubuk sayfayla kayar; yalnız tek satırlık bölüm menüsü yapışkan.
+   Tabloda sabit etiket sütunu yok: etiket satırın üstünde tam genişlik, ekranda 2 araç yan yana,
+   yana kaydırınca sütunlar tam oturur (scroll-snap). Alttaki araç şeridi görünen araçları gösterir, dokununca o araca geçer. */
+/* PWA: "Uygulamayı yükle" düğmesi (tarayıcı kurulumu önerdiğinde görünür) */
+.yukle { flex: none; display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 14px; border: 0; border-radius: 12px; cursor: pointer;
+  background: var(--accent); color: var(--accent-ink); font: inherit; font-size: 13px; font-weight: 800; white-space: nowrap }
+.yukle:hover { filter: brightness(1.06) } .yukle svg { width: 17px; height: 17px }
+@media (max-width: 720px) { .yukle { margin-left: auto; height: 36px; padding: 0 11px; font-size: 12.5px } .yukle:not([hidden]) + #tema { margin-left: 0 } .yukle span { display: none } .yukle::after { content: "Yükle" } }
+.tk-kisa { display: none }
+.secim-ac { display: none }
+.devam { display: none }
+.mgrup { display: none }
+@media (max-width: 720px) {
+  /* kullanıcı yorumları (ve motor): listeler 3 maddeye kısalır, kapsam notu sarılır */
+  .martieksi ul.kisa li:nth-child(n+4) { display: none }
+  .martieksi .devam { margin-top: 4px; font-size: 11.5px }
+  .martieksi { gap: 8px }
+  .ykart { gap: 8px }
+  .ykapsam { font-size: 11px; line-height: 1.4; margin-top: -2px; white-space: normal; overflow: visible }
+  .mkay summary { font-size: 11px; line-height: 1.4 }
+  /* kronik sorunlar: kart üstü rozetler tek satır, açıklama 3 satırda kesilir ("Devamını oku") */
+  .issues { gap: 8px }
+  .issue { gap: 4px }
+  .issue .ust { gap: 4px; flex-wrap: wrap }
+  .issue .sev, .issue .tur { font-size: 9px; padding: 2px 6px; letter-spacing: .03em }
+  .issue .yil { font-size: 10px; flex-basis: 100%; margin-left: 0 }
+  .issue .t { font-size: 12.5px; line-height: 1.3 }
+  .issue .acik { font-size: 11.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden }
+  .issue .acik.acik-tam { display: block; overflow: visible }
+  .issue .devam { font-size: 11.5px }
+  .issue details.kaynak summary { font-size: 11px }
+  .kroz small { font-size: 11px } .kr-say span { font-size: 10.5px }
+  /* boş durum metinleri (veri yok) kesik çerçeveli küçük kutu: rastgele yazı gibi durmasın */
+  .grid .cell:not(.hc) > .sub:only-child, .ncap.bos > .sub { display: block; padding: 10px; border: 1px dashed var(--line); border-radius: 10px; font-size: 11.5px; line-height: 1.4; text-align: center }
+  /* güvenlik: yıldızlar sütuna sığar, not 3 satırda kesilir */
+  .yildiz { font-size: 17px; letter-spacing: 0 }
+  .ncap { gap: 7px } .ncap-ust { gap: 5px 8px }
+  .ncp { gap: 7px } .ncp-m span { font-size: 11px } .ncp-m b { font-size: 12px }
+  .ncap-not { font-size: 11.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden }
+  .ncap-not.acik { display: block; overflow: visible }
+  .ncap-src { font-size: 11.5px }
+  /* güvenlik: "4/5 standart" sayacı satır kırılmadan, çubuk altta */
+  .gdon-ust { flex-wrap: wrap; gap: 2px 6px } .gdon-ust b { font-size: 16px; white-space: nowrap } .gdon-ust span { white-space: nowrap }
+  .gdon-ust .gseg { flex-basis: 100%; margin-left: 0 }
+  /* motor: aynı motorlu seriler markaya göre gruplu, kısa çipler */
+  .mduz { display: none !important } .mgrup { display: grid; gap: 8px }
+  .mgrup em { display: block; font-style: normal; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 4px }
+  .mgrup .tags { gap: 4px } .mgrup button.tag.motor-ara { font-size: 11.5px; padding: 3px 9px }
+  .mdaha .mgrup { margin-top: 8px }
+  .mbas b { font-size: 13.5px } .mbas small { font-size: 11px }
+  .mbaslik { font-size: 10px }
+  /* piyasa değeri: aralık uçları kenarlarda, kasko ortada ayrı satır; eğilim: önce yüzde, altında tam genişlik çizgi */
+  .pdeger .big { font-size: 15px; line-height: 1.25 }
+  .pbant-e { flex-wrap: wrap; gap: 2px 6px; font-size: 10.5px }
+  .pbant-e span:nth-child(2) { order: 3; flex-basis: 100%; text-align: center; font-size: 11px }
+  .egilim { flex-direction: column; align-items: stretch; gap: 6px; margin-bottom: 2px }
+  .egilim > div { order: -1; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 6px }
+  .egilim b { font-size: 16px } .egilim .sub { font-size: 11px }
+  .egilim .spark { width: 100%; height: 30px }
+  .pegil-k .sub { font-size: 11px }
+  .pdonem { display: grid; grid-template-columns: 1fr 1fr; gap: 4px } .pdonem span { padding: 3px 7px }
+  /* maliyet ayar şeridi: solda km, sağda pompa fiyatları küçük tablo; not altta küçük */
+  .mayar { padding: 12px var(--px) }
+  .mayar-ic { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px 14px; align-items: start }
+  .kmgir { width: 100%; font-size: 14px; padding: 8px 10px }
+  .mfiyat > span { line-height: 1.35 }
+  .mfiyat div { display: grid; gap: 3px }
+  .mfiyat i { display: flex; justify-content: space-between; gap: 8px; padding: 0; border: 0; background: none; border-radius: 0; font-size: 12px }
+  .mnot { grid-column: 1 / -1; font-size: 11px; line-height: 1.4; padding-top: 8px; border-top: 1px dashed var(--line) }
+  /* yıllık maliyet kartı */
+  .mtop { gap: 0 } .mtop .big { font-size: 15px } .mtop small { font-size: 11px; flex-basis: 100% }
+  .mkalem span { font-size: 12px } .mkalem b { font-size: 12.5px } .mkalem small { font-size: 11px }
+  .mgar small { font-size: 11px }
+  /* paket donanımı: çipler alt alta satır, metin kesilmez; "opsiyonel" yerine turuncu + yeter (açıklama bölüm başında) */
+  .gcip { flex-direction: column; flex-wrap: nowrap; gap: 4px }
+  .gcip span { white-space: normal; border-radius: 8px; padding: 4px 8px 4px 22px; position: relative; text-indent: -14px; font-size: 11.5px; line-height: 1.3 }
+  .gcip .op em { display: none }
+  .gcip .yok { text-decoration: none; opacity: .75 }
+  .dpaket { gap: 5px } .dfiyat { font-size: 14px } .dfiyat small { display: block; font-size: 10.5px }
+  .ddol { grid-template-columns: auto minmax(0, 1fr); gap: 4px 6px; padding: 8px }
+  .ddol b { font-size: 15px } .ddol span { font-size: 10.5px; line-height: 1.25 }
+  details.full summary { font-size: 12px }
+  /* kontrol listesi: akordeon; adımlar arasında ince bağlantı çizgisi */
+  .kgenel { padding: 12px var(--px) 16px } .kic { gap: 12px }
+  .kadimlar { gap: 10px }
+  .kadim { padding: 0; gap: 0; border-radius: 14px }
+  .kadim:not(:last-child)::after { content: ""; position: absolute; left: 30px; bottom: -11px; width: 2px; height: 10px; background: color-mix(in srgb, var(--accent) 45%, var(--line)) }
+  .kadim .kadim-bas { padding: 12px; border-bottom: 0; cursor: pointer; border-radius: 14px }
+  .kadim .kadim-bas:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px }
+  .kadim-i { width: 34px; height: 34px; border-radius: 10px }
+  .kadim h3 { font-size: 14px } .kadim-bas small { font-size: 11px }
+  .kadim-say { display: block; margin-left: auto; flex: none; font-size: 11px; font-weight: 700; color: var(--muted); background: var(--surface); padding: 3px 8px; border-radius: 99px }
+  .kadim-bas > svg { display: block; flex: none; width: 18px; height: 18px; color: var(--accent); transition: transform .2s }
+  .kadim.acik .kadim-bas > svg { transform: rotate(180deg) } .kadim.acik .kadim-say { display: none }
+  .kadim:not(.acik) ol { display: none }
+  .kadim.acik .kadim-bas { border-bottom: 1px solid var(--line); border-radius: 14px 14px 0 0 }
+  .kadim ol { padding: 12px; gap: 11px }
+  .kadim li { gap: 9px } .kadim li b { font-size: 12.5px } .kadim li p { font-size: 11.5px }
+  .kno { width: 20px; height: 20px; font-size: 10.5px }
+  .yasal-kutu { padding: 10px 12px; font-size: 11.5px; line-height: 1.5 } .yasal-kutu svg { width: 16px; height: 16px }
+  /* bölüm kartları: başlıklar küçük, iç kutuların boşluğu az, uzun metin 5 satırda kesilir ("Devamını oku") */
+  .sec { padding: 32px var(--px) 10px; background: linear-gradient(to bottom, var(--bg) 0 14px, var(--accent) 14px 17px, color-mix(in srgb, var(--accent) 13%, var(--surface)) 17px 100%) !important }
+  #bilinen.sec { background: linear-gradient(to bottom, var(--bg) 0 14px, var(--bad) 14px 17px, color-mix(in srgb, var(--bad) 11%, var(--surface)) 17px 100%) !important }
+  .sec h2 { font-size: 18px } .sec h2::before { height: 16px }
+  .sec p { font-size: 12px; line-height: 1.45 }
+  .altb { padding: 16px var(--px) 2px } .altb h3 { font-size: 14px } .altb p { font-size: 11.5px }
+  .pkart-alt, .martieksi, .mdok, .ncp { padding: 8px; border-radius: 10px; gap: 8px }
+  .yalinti { padding: 8px 9px; border-radius: 10px } .yalinti svg, .mbas-i { display: none }
+  .issue { padding: 9px 10px } .issue .t { font-size: 13px }
+  .pkart-ust { gap: 8px } .pkart-ust small { font-size: 11px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden }
+  .pm-ust span { font-size: 12px } .pm small, .martieksi li { font-size: 11.5px }
+  .mozet, .yalinti p { font-size: 12px; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden }
+  .mozet.acik, .yalinti p.acik { display: block; overflow: visible }
+  .devam { display: inline-flex; justify-self: start; align-self: start; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer }
+  .ilan { grid-template-columns: minmax(0, 1fr) }
+  .tdl { font-size: 12px; gap: 5px 8px }
+  /* araç başlığı: puanlar yan yana küçük kutu; seçim kutuları "Aracı değiştir" ile açılır */
+  .skor2 { grid-template-columns: 1fr 1fr; gap: 6px }
+  .skor { flex-direction: column; gap: 5px; padding: 14px 4px 9px; text-align: center }
+  .skor small { font-size: 0 } .skor small b { font-size: 11px; line-height: 1.2 }
+  .skor.none { display: flex; justify-content: center } .skor.none small { font-size: 10.5px }
+  .skor .winner { right: 50%; transform: translateX(50%); top: -9px; white-space: nowrap }
+  .secim-ac { display: flex; width: 100%; align-items: center; gap: 7px; padding: 10px; border: 1px solid var(--line); border-radius: 11px;
+    background: var(--surface-2); color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; text-align: left }
+  .secim-ac svg { width: 15px; height: 15px; flex: none } .secim-ac svg:first-child { color: var(--accent) }
+  .secim-ac svg:last-child { margin-left: auto; color: var(--muted); transition: transform .2s }
+  .secim-ac[aria-expanded="true"] { border-color: var(--accent) } .secim-ac[aria-expanded="true"] svg:last-child { transform: rotate(180deg) }
+  .secim { display: none } .secim.acik { display: block; margin-top: 8px }
+  .pick { gap: 7px } .step > span { font-size: 9.5px; letter-spacing: .06em }
+  .pick select { padding: 9px 26px 9px 9px; font-size: 13px; background-position: right 8px center }
+  .top { position: static; padding: 10px 0 8px; gap: 10px }
+  .bar2 { top: 0; flex-wrap: nowrap; padding: 5px; gap: 4px; border-radius: 0 0 14px 14px; box-shadow: 0 6px 16px rgb(0 0 0 / .18) }
+  .secnav { display: flex; flex: 1 1 auto; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; justify-content: flex-start; gap: 2px;
+    -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent) }
+  .secnav button { flex: none; font-size: 13px; padding: 8px 11px }
+  .bar2 .toggle { flex: none; margin: 0; border-left: 1px solid var(--line); border-radius: 0; padding: 4px 2px 4px 8px; font-size: 12px; gap: 5px }
+  .tk-uzun { display: none } .tk-kisa { display: inline }
+  .bar2 .minibtn { padding: 8px }
+  .sec { scroll-margin-top: 70px }
+
+  .cmp { container-type: inline-size; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; border-radius: 18px }
+  .grid { grid-template-columns: repeat(var(--n), 50cqw); min-width: 0; width: calc(var(--n) * 50cqw) }
+  .grid .lab:not(.hl) { grid-column: 1 / -1; justify-self: start; width: 100cqw; min-height: 0; padding: 12px var(--px) 4px;
+    flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; gap: 0 8px; font-size: 12.5px; font-weight: 700; color: var(--ink) }
+  .grid .lab:not(.hl) small { font-size: 11px; font-weight: 500; color: var(--muted) }
+  .grid .lab.hl { display: none }
+  .grid .cell:not(.hc) { border-top: 0; min-height: 0; padding: 4px var(--px) 14px; justify-content: flex-start }
+  .grid .cell + .cell { border-left: 1px solid var(--line) }
+  /* hiçbir hücre sütun dışına taşmaz → kaydırma her zaman tam 2 sütuna oturur */
+  .grid, .grid .cell { overflow-x: clip } .grid .cell .big { white-space: normal; overflow-wrap: anywhere }
+  .mini .n { display: none }
+  .hc.first { scroll-snap-align: start }
+  .mayar-ic, .kic { width: calc(100cqw - 2 * var(--px)) }
+  .sec p, .altb p { max-width: calc(100cqw - 2 * var(--px)) }
+
+  body { padding-bottom: 72px }
+  .mini { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); transform: translateY(160%); gap: 4px; padding: 5px; border-radius: 16px }
+  .mini.on { transform: none }
+  .mini .c { flex: 1 1 0; min-width: 0; gap: 6px; padding: 6px 8px 6px 6px; border-radius: 11px; opacity: .55; transition: opacity .2s, box-shadow .2s }
+  .mini .c.gor { opacity: 1; box-shadow: inset 0 0 0 2px var(--accent) }
+  .mini .c img { display: none }
+  .mini .c > span:not(.n):not(.sc) { min-width: 0 } .mini .c b { display: block; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px }
+  .mini .sc { margin-left: auto; font-size: 12px; padding: 1px 6px }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="logo"><svg viewBox="0 0 28 28" aria-hidden="true">
+        <defs><clipPath id="logo-sol"><rect width="14" height="28"/></clipPath></defs>
+        <rect class="z" width="28" height="28" rx="8"/>
+        <g class="c" transform="translate(0 -1)" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M4.2 18.2v-2.6c0-.9.6-1.6 1.4-1.8l2.9-.6 2.5-3.1c.5-.6 1.2-.9 2-.9h4.4c.8 0 1.5.3 2 .9l2.6 3.1 2.2.5c.9.2 1.6 1 1.6 1.9v2.6" fill="none"/>
+          <path d="M4.2 18.2v-2.6c0-.9.6-1.6 1.4-1.8l2.9-.6 2.5-3.1c.5-.6 1.2-.9 2-.9h4.4c.8 0 1.5.3 2 .9l2.6 3.1 2.2.5c.9.2 1.6 1 1.6 1.9v2.6z" fill="currentColor" stroke="none" clip-path="url(#logo-sol)"/>
+          <path d="M14 6.5v15" stroke-width="1.4" stroke-dasharray="1.6 2"/>
+          <circle class="z" cx="9.2" cy="19" r="2.4"/><circle class="z" cx="18.8" cy="19" r="2.4"/>
+        </g></svg><span>Kıyas<b>Oto</b></span></div>
+    <div class="search">
+      <input id="q" type="search" placeholder="Marka veya model ara: Corolla, Egea, Clio…" autocomplete="off" aria-label="Araç ara">
+      <div class="sugg" id="sugg" hidden></div>
+    </div>
+    <button class="yukle" id="yukle" hidden title="KıyasOto'yu uygulama olarak yükle">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg><span>Uygulamayı yükle</span></button>
+    <button class="iconbtn" id="tema" title="Açık / koyu tema" aria-label="Açık veya koyu temaya geç">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </header>
+
+  <section class="hero">
+    <div class="hero-bas">
+      <span class="badge"><span class="tk-uzun">Prototip · Tüm puanlar kaynaklı gerçek veriden; kaynaklar her bölümde</span><span class="tk-kisa">Prototip · Kaynaklı gerçek veri</span></span>
+      <h1>İkinci el aracınızı <span>gönül rahatlığıyla seçin</span></h1>
+    </div>
+    <div class="hero-sol">
+      <p>Üç aracı yan yana koyun; aşağıdakilerin hepsini tek sayfada, kaynaklarıyla karşılaştırın.</p>
+      <ul class="hero-ozellik">
+        <li><b>Teknik ve site puanı</b><span>Üretici verisi, kasko, sorunlar</span></li>
+        <li><b>Piyasa değeri</b><span>2. el aralığı ve fiyat eğilimi</span></li>
+        <li><b>Yıllık maliyet</b><span>Yakıt, MTV ve garanti</span></li>
+        <li><b>Motor ve kronik sorunlar</b><span>Forumlar, TÜV, geri çağırmalar</span></li>
+        <li><b>Güvenlik</b><span>Euro NCAP ve aktif donanım</span></li>
+        <li><b>Kontrol listesi</b><span>Almadan önce yapılacaklar</span></li>
+      </ul>
+    </div>
+    <div class="butce" id="butce">
+      <button type="button" class="butce-bas" id="butceAc" aria-expanded="false" aria-controls="butceForm"><b>Ne almalıyım?</b><small>Bütçenize göre öneri</small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <form id="butceForm" class="bform">
+        <label class="genis"><span>Bütçe (TL)</span><input id="bTutar" inputmode="numeric" placeholder="1.200.000" required></label>
+        <button type="submit" class="bbtn">Öner</button>
+        <label><span>Yakıt</span><select id="bYakit"><option value="">Hepsi</option><option value="benzin">Benzin / hibrit</option><option value="dizel">Dizel</option><option value="elektrik">Elektrik</option></select></label>
+        <label><span>Şanzıman</span><select id="bVites"><option value="">Hepsi</option><option value="oto">Otomatik</option><option value="manuel">Manuel</option></select></label>
+        <label><span>En eski yıl</span><select id="bYil"></select></label>
+      </form>
+      <p class="bnot">Kasko değeri bütçenin %80–100'ü olan paketler, site puanına göre.</p>
+    </div>
+    <div id="bSonuc" class="bsonuc"></div>
+  </section>
+
+  <nav class="bar2" aria-label="Karşılaştırma araçları">
+    <div class="secnav" id="secnav"></div>
+    <label class="toggle" title="Tüm araçlarda aynı olan satırları gizle"><input type="checkbox" id="fark"> <span class="tk-uzun">Sadece Farklar</span><span class="tk-kisa">Farklar</span></label>
+    <button class="minibtn" id="paylas" title="Bu karşılaştırmanın bağlantısını kopyala">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><em>Bağlantı</em></button>
+  </nav>
+
+  <div class="cmp"><div class="grid" id="grid"></div></div>
+  <div class="mini" id="mini" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <details class="how">
+    <summary>Puan nasıl hesaplanıyor?</summary>
+    <ol>
+      <li>Her ölçü, katalogdaki tüm versiyonlar içindeki <b>yüzdelik sıraya</b> çevrilir: 80 puan, %80'inden iyi demek.</li>
+      <li><b>Performans:</b> 0–100 hızlanma %60, HP/ton %40.</li>
+      <li><b>Konfor:</b> dingil %35, genişlik %20, bagaj %20, şanzıman tipi %25 (otomatik tam, manuel sıfır).</li>
+      <li><b>Donanım:</b> 19 ana donanımdan standart olanlar; acil fren, şerit, adaptif hız sabitleyici, kör nokta ve kamera çift sayılır.</li>
+      <li><b>Teknik puan:</b> en az iki alt puanın ortalaması.</li>
+      <li><b>Site puanı:</b> değer koruma (TSB kasko listesinden yıllık değer kaybı sırası) ile bilinen sorunların (100'den ağır 30, orta 18, hafif 8; kullanıcı bildirimi 0,7 katı düşülür) ortalaması.</li>
+      <li><b>2. el aralığı:</b> TSB kasko değerinin ±%10'u. İlan verisi kullanılmaz; ilan sitelerinin koşulları otomatik veri toplamaya izin vermiyor.</li>
+      <li><b>Kullanıcı görüşleri</b> puana katılmaz; forumlarda tekrar eden temaların özetidir.</li>
+    </ol>
+  </details>
+  <p class="yasal" id="yasalAlt"></p>
+</div>
+
+<script>
+// Katalog (/katalog.json): yalnızca fotoğrafı olan model aileleri + gerçek teknik veriler (cardata.wiki / resmi kaynaklar).
+// Açılış ve "presetSlot" için: model ailesinin varsayılan gösterilecek motoru (en yakın güç ve yakıt)
+const HEDEF = { "FIAT|EGEA": { hp: 95, yakit: "Dizel" }, "RENAULT|CLIO": { hp: 90, yakit: "Benzin" }, "VOLKSWAGEN|GOLF": { hp: 110, yakit: "Dizel" },
+  "TOYOTA|COROLLA": { hp: 132, yakit: "Benzin" }, "PEUGEOT|308": { hp: 130, yakit: "Benzin" }, "HYUNDAI|I20": { hp: 100, yakit: "Benzin" } };
+
+// Teknik satırlar: better 1 = büyük iyi, -1 = küçük iyi, 0 = kıyas yok
+const SPECS = [
+  { k: "cc", n: "Motor hacmi", u: "cm³", better: 0 },
+  { k: "hp", n: "Motor gücü", u: "HP (PS)", better: 1 }, { k: "nm", n: "Tork", u: "Nm", better: 1 },
+  { k: "acc", n: "0–100 km/s", u: "sn", better: -1 }, { k: "vmax", n: "Azami hız", u: "km/s", better: 1 },
+  { k: "cons", n: "Ortalama tüketim", u: "lt/100 km", better: -1 }, { k: "co2", n: "CO₂ salımı", u: "g/km", better: -1 },
+  { k: "bat", n: "Batarya", u: "kWh", better: 1 }, { k: "menzil", n: "Elektrikli menzil", u: "km", better: 1 },
+  { k: "trunk", n: "Bagaj hacmi", u: "lt", better: 1 }, { k: "tank", n: "Yakıt deposu", u: "lt", better: 0 },
+  { k: "kg", n: "Boş ağırlık", u: "kg", better: -1 }, { k: "len", n: "Uzunluk", u: "mm", better: 0 },
+  { k: "wid", n: "Genişlik", u: "mm", better: 0 }, { k: "hei", n: "Yükseklik", u: "mm", better: 0 }, { k: "wb", n: "Dingil mesafesi", u: "mm", better: 1 }];
+const SEV = { 1: ["Hafif", "var(--muted)"], 2: ["Orta", "var(--warn)"], 3: ["Ağır", "var(--bad)"] };
+const CEKIS = { FWD: "Önden çekiş", RWD: "Arkadan itiş", AWD: "4x4 / AWD", "4WD": "4x4" };
+
+let FAMS = [], BYKEY = {}, DON = { ana: {}, belgeler: [] }; // DON: resmi paket donanım belgeleri
+let GARANTI = null; // marka garanti süreleri (data/manuel/garanti.json)
+let TUV = null; // TÜV Report muayene kusur oranları (data/manuel/guvenilirlik.json)
+let GUVEN = { testler: [], testYok: [] }; // Euro NCAP sonuçları (data/manuel/guvenlik.json)
+let KASKO = null; // { donem, kaynak }: TSB kasko değer listesi bilgisi
+let KRONIK = []; // kaynaklı bilinen kronik sorunlar (versiyon.kr bu listenin indeksleri)
+let MOTOR = []; // ortak motor aileleri (versiyon.mt bu listenin indeksi); her birinde onu kullanan seriler
+let YORUM = { modeller: {} }; // forum derlemesi: seri anahtarı → { ozet, artilar, eksiler, kaynaklar, kapsam }
+// Her sütun adım adım seçilir: marka → seri (k) → model (m) → paket (p). Paket seçilmeden araç gösterilmez.
+let slots = []; // { marka, k: seri anahtarı, m: model id, p: paket sırası }
+
+const SEVIYE = { 1: "Temel", 2: "Orta", 3: "Üst", 4: "En dolu" };
+
+// SAHİP OLMA MALİYETİ — 2026 MTV tarifesi (otomobil, TL/yıl; yaş sütunları 1-3, 4-6, 7-11, 12-15, 16+).
+// Kaynak: GİB 2026 tarifesi, acarvipsigorta.com/mtv-hesaplama aktarımı (5 Ağustos 2026); 2025 tarifesi × 1,1895 ile tutarlı.
+const MTV_CC = [1300, 1600, 1800, 2000, 2500, 3000, 3500, 4000, Infinity];
+const MTV_ESKI = [ // 31.12.2017 ve öncesi tescil
+  [5750, 4010, 2238, 1689, 593], [10016, 7510, 4354, 3077, 1181], [17705, 13829, 8145, 4957, 1917], [27898, 21478, 12624, 7510, 2958],
+  [41840, 30372, 18977, 11333, 4479], [58347, 50754, 31704, 17044, 6255], [88859, 79955, 48158, 24031, 8813], [139721, 120647, 71048, 31704, 12624],
+  [228681, 171485, 101555, 45632, 17705]];
+const MTV_YENI = [ // 1.1.2018 ve sonrası tescil: taşıt değeri dilimlerine göre [en düşük dilim, en yüksek dilim]
+  [[5750, 4010, 2238, 1689, 593], [6902, 4807, 2693, 2032, 706]], [[10016, 7510, 4354, 3077, 1181], [12028, 9012, 5220, 3685, 1408]],
+  [[19472, 15226, 8948, 5458, 2113], [21251, 16600, 9775, 5964, 2307]], [[30679, 23625, 13886, 8264, 3248], [33474, 25784, 15147, 9012, 3547]],
+  [[46027, 33413, 20874, 12465, 4930], [50217, 36448, 22768, 13606, 5378]], [[64175, 55837, 34878, 18758, 6875], [70018, 60905, 38053, 20466, 7503]],
+  [[97744, 87954, 52976, 26443, 9684], [106641, 95940, 57791, 28839, 10578]], [[153684, 132712, 78152, 34878, 13886], [167653, 144777, 85257, 38053, 15147]],
+  [[251549, 188634, 111711, 50194, 19472], [274417, 205783, 121867, 54757, 21251]]];
+const MTV_CC_AD = ["1300 cm³ ve altı", "1301–1600 cm³", "1601–1800 cm³", "1801–2000 cm³", "2001–2500 cm³", "2501–3000 cm³", "3001–3500 cm³", "3501–4000 cm³", "4001 cm³ ve üstü"];
+// akaryakıt: 28 Kasım 2026 İstanbul Avrupa Yakası pompa fiyatı (TL/lt)
+const YAKIT_FIYAT = { benzin: 68.40, dizel: 84.60, lpg: 50.70 }, YAKIT_TARIH = "28 Kasım 2026, İstanbul";
+const yakitTuru = y => !y ? null : /elektrik/i.test(y) ? "elektrik" : /dizel/i.test(y) ? "dizel" : /lpg/i.test(y) ? "lpg" : /benzin|hibrit/i.test(y) ? "benzin" : null;
+function mtv(v, yil) {
+  if (!v || !yil || !v.cc || yakitTuru(v.yakit) === "elektrik") return null;
+  const c = MTV_CC.findIndex(x => v.cc <= x), yas = 2026 - yil + 1, y = yas <= 3 ? 0 : yas <= 6 ? 1 : yas <= 11 ? 2 : yas <= 15 ? 3 : 4;
+  const yasAd = ["1–3", "4–6", "7–11", "12–15", "16+"][y] + " yaş";
+  if (yil <= 2017) return { min: MTV_ESKI[c][y], max: MTV_ESKI[c][y], acik: `${MTV_CC_AD[c]} · ${yasAd} · 2018 öncesi tescil` };
+  return { min: MTV_YENI[c][0][y], max: MTV_YENI[c][1][y], acik: `${MTV_CC_AD[c]} · ${yasAd} · ilk tescildeki taşıt değerine göre` };
+}
+let YILLIK_KM = 15000;
+try { YILLIK_KM = +localStorage.getItem("kiyas-km") || 15000; } catch {}
+function yakitMaliyet(v) {
+  const t = yakitTuru(v && v.yakit); if (!v || !v.cons || !t || t === "elektrik") return null;
+  const lt = v.cons * YILLIK_KM / 100; return { tl: lt * YAKIT_FIYAT[t], lt, t };
+}
+const ADAY = { benzin: "benzin", dizel: "motorin", lpg: "LPG" };
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const tl = n => n.toLocaleString("tr-TR") + " TL";
+const k = n => Math.round(n / 1000).toLocaleString("tr-TR") + " bin";
+const mn = n => n >= 1e6 ? (n / 1e6).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " Mn" : k(n);
+const nf = v => v == null ? "" : String(v).replace(".", ",");
+const fam = s => s && s.k ? BYKEY[s.k] : null;
+const mdl = s => fam(s) && s.m != null ? fam(s).modeller.find(m => m.id === s.m) : null;
+const pkg = s => mdl(s) && s.p != null ? mdl(s).paketler[s.p] : null;
+const done = s => !!pkg(s);
+const ver = s => done(s) ? fam(s).versiyonlar.find(v => v.id === pkg(s).v) : null;
+
+// GERÇEK TEKNİK PUAN: yalnızca katalogdaki üretici verisinden hesaplanır (yorum/anket yok).
+// Her ölçü, katalogdaki tüm versiyonlar arasındaki yüzdelik sırasına çevrilir: 80 = versiyonların %80'inden iyi.
+const PCATS = [
+  { k: "per", n: "Performans", d: "0–100 ve HP/ton" },
+  { k: "kon", n: "Konfor", d: "Dingil, genişlik, bagaj, şanzıman" },
+  { k: "don", n: "Donanım", d: "19 ana donanım" }];
+const DAG = {}; // ölçü → sıralı değerler
+const OTOMATIK = { "Otomatik": 100, "CVT": 100, "Çift kavrama (DCT)": 100, "Yarı otomatik": 40, "Manuel": 0 };
+const hpt = v => v.hp && v.kg ? v.hp / v.kg * 1000 : null;
+const OLCU = { acc: v => v.acc, hpt, wb: v => v.wb, wid: v => v.wid, trunk: v => v.trunk };
+function dagilimKur() {
+  for (const [k, fn] of Object.entries(OLCU)) {
+    const seen = new Set(), a = [];
+    for (const f of FAMS) for (const v of f.versiyonlar) { const x = fn(v); if (x > 0 && !seen.has(v.id + "|" + f.key)) { seen.add(v.id + "|" + f.key); a.push(x); } }
+    DAG[k] = a.sort((x, y) => x - y);
+  }
+  // değer koruma dağılımı: katalogdaki tüm paketlerin (TSB, en az 2 yıl aralıklı) yıllık değer kaybı
+  const dk = [];
+  for (const f of FAMS) for (const m of f.modeller) for (const p of m.paketler) { const d = degerKaybi(p); if (d) dk.push(Math.max(d.oran, 1e-4)); }
+  DAG.dk = dk.sort((x, y) => x - y);
+}
+// yüzdelik sıra (eşitlerin yarısı sayılır); kucukIyi: değer küçüldükçe puan artar
+function yuzdelik(k, x, kucukIyi = false) {
+  const a = DAG[k]; if (x == null || !(x > 0) || !a || !a.length) return null;
+  let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; a[m] < x ? lo = m + 1 : hi = m; }
+  let eq = lo; while (eq < a.length && a[eq] === x) eq++;
+  const p = (lo + (eq - lo) / 2) / a.length * 100;
+  return Math.round(kucukIyi ? 100 - p : p);
+}
+// ağırlıklı ortalama; en az `min` bileşen yoksa puan verilmez
+const harman = (parca, min) => { const ok = parca.filter(([v]) => v != null); if (ok.length < min) return null;
+  const w = ok.reduce((a, [, x]) => a + x, 0); return Math.round(ok.reduce((a, [v, x]) => a + v * x, 0) / w); };
+const DON_AGIR = { acilFren: 2, serit: 2, acc: 2, korNokta: 2, kamera: 2 }; // aktif güvenlik donanımları çift sayılır
+function teknikPuan(s) {
+  const v = ver(s), p = pkg(s); if (!v) return null;
+  const acc = yuzdelik("acc", v.acc, true), ht = yuzdelik("hpt", hpt(v));
+  const per = harman([[acc, 0.6], [ht, 0.4]], 1);
+  const vit = v.vites in OTOMATIK ? OTOMATIK[v.vites] : null;
+  const kon = harman([[yuzdelik("wb", v.wb), 0.35], [yuzdelik("wid", v.wid), 0.2], [yuzdelik("trunk", v.trunk), 0.2], [vit, 0.25]], 2);
+  let don = null, donN = null;
+  const b = p && p.don ? DON.belgeler[p.don.belge] : null;
+  if (b) { const oz = b.ozet[p.don.sutun]; let t = 0, w = 0, n = 0;
+    for (const key of Object.keys(DON.ana)) { const x = DON_AGIR[key] || 1, var_ = oz[key] && oz[key] !== "o"; w += x; if (var_) { t += x; n++; } }
+    don = Math.round(t / w * 100); donN = `${n}/${Object.keys(DON.ana).length} ana donanım standart`; }
+  const acik = {
+    per: [v.acc && `0–100: ${nf(v.acc)} sn`, hpt(v) && `${Math.round(hpt(v))} HP/ton`].filter(Boolean).join(" · "),
+    kon: [v.wb && `${v.wb.toLocaleString("tr-TR")} mm dingil`, v.trunk && `${v.trunk} lt bagaj`, v.vites].filter(Boolean).join(" · "),
+    don: donN || "" };
+  const sc = { per, kon, don }, var2 = Object.values(sc).filter(x => x != null);
+  return { scores: sc, acik, genel: var2.length >= 2 ? Math.round(var2.reduce((a, x) => a + x, 0) / var2.length) : null, adet: var2.length };
+}
+
+// SİTE PUANI (gerçek veri): ikinci el değer koruma + bilinen sorunlar.
+// Değer koruma: TSB kasko değer listesi tek dönemde (aynı ay) tüm model yıllarının değerini verir; aynı paketin en eski ve en yeni
+//   model yılı arasındaki fark, yaşa göre yıllık ortalama değer kaybını gösterir. Puan, katalogdaki tüm paketler arasındaki sırasıdır.
+// Bilinen sorunlar: seçilen motor/şanzıman ve model yılına uyan kaynaklı sorunlar (kronik.json); belgelenmiş sorun tam,
+//   kullanıcı bildirimi 0,7 katı ceza. Yalnızca motoru incelenmiş (ortak motor profili ya da sorun kaydı olan) araçlara verilir.
+const SCATS = [
+  { k: "pia", n: "Değer koruma", d: "Yıllık değer kaybı (TSB)" },
+  { k: "kro", n: "Bilinen sorunlar", d: "Motor ve şanzıman sorunları" }];
+const sinirla = x => Math.max(0, Math.min(100, Math.round(x)));
+const KR_CEZA = { 1: 8, 2: 18, 3: 30 }; // hafif / orta / ağır sorun cezası
+// paketin kasko değerlerinden yıllık ortalama değer kaybı (en eski → en yeni model yılı, en az 2 yıl ara)
+function degerKaybi(p) {
+  if (!p || !p.kasko) return null;
+  const n = Object.entries(p.kasko).map(([y, v]) => [+y, Array.isArray(v) ? (v[0] + v[1]) / 2 : v]).filter(([, v]) => v > 0).sort((a, b) => a[0] - b[0]);
+  if (n.length < 2) return null;
+  const [y0, v0] = n[0], [y1, v1] = n[n.length - 1];
+  if (y1 - y0 < 2 || !(v1 > v0)) return null;
+  return { oran: 1 - Math.pow(v0 / v1, 1 / (y1 - y0)), y0, y1 };
+}
+// paketin kendi kasko geçmişi yoksa (ör. 2026 resmi paketi tek yıl): aynı serinin TSB paketlerinin orta değeri ("seri geneli")
+const SERI_DK = {};
+function seriDegerKaybi(f) {
+  if (f.key in SERI_DK) return SERI_DK[f.key];
+  const l = []; let y0 = 9999, y1 = 0;
+  for (const m of f.modeller) if (m.tsb) for (const p of m.paketler) { const d = degerKaybi(p); if (d) { l.push(d.oran); y0 = Math.min(y0, d.y0); y1 = Math.max(y1, d.y1); } }
+  l.sort((a, b) => a - b);
+  return SERI_DK[f.key] = l.length >= 2 ? { oran: l[Math.floor(l.length / 2)], y0, y1, seri: l.length } : null;
+}
+function kronikPuan(s) {
+  const v = ver(s); if (!v || !(v.mt != null || (v.kr && v.kr.length))) return null;
+  const l = (v.kr || []).map(j => KRONIK[j]).filter(k => k && (!s.yil || (s.yil >= k.yil[0] && s.yil <= k.yil[1])));
+  return { puan: sinirla(100 - l.reduce((a, k) => a + KR_CEZA[k.agirlik] * (k.tur ? 0.7 : 1), 0)), l };
+}
+function sitePuan(s) {
+  if (!done(s)) return null;
+  const dk = degerKaybi(pkg(s)) || seriDegerKaybi(fam(s)), pia = dk ? yuzdelik("dk", Math.max(dk.oran, 1e-4), true) : null;
+  const kr = kronikPuan(s), kro = kr ? kr.puan : null;
+  const var2 = [pia, kro].filter(x => x != null); if (!var2.length) return null;
+  const belg = kr ? kr.l.filter(k => !k.tur).length : 0, forum = kr ? kr.l.filter(k => k.tur).length : 0, agir = kr ? kr.l.filter(k => k.agirlik === 3).length : 0;
+  return { scores: { pia, kro }, adet: var2.length,
+    acik: {
+      pia: !dk ? "" : dk.seri ? `Seri geneli: yılda %${nf((dk.oran * 100).toFixed(1))} kayıp (${dk.seri} paket, ${dk.y0}–${dk.y1})`
+        : `Yılda %${nf((dk.oran * 100).toFixed(1))} kayıp (bu paket, ${dk.y0}–${dk.y1})`,
+      kro: !kr ? "" : kr.l.length ? [belg && `${belg} belgelenmiş sorun`, forum && `${forum} kullanıcı bildirimi`, agir && `${agir} ağır`].filter(Boolean).join(" · ")
+        : "Kayıtlı sorun yok" },
+    genel: Math.round(var2.reduce((a, x) => a + x, 0) / var2.length) };
+}
+const tone = v => v >= 75 ? "var(--good)" : v >= 60 ? "var(--warn)" : "var(--bad)";
+const years = v => !v.y1 ? "" : v.y2 === v.y1 ? `${v.y1}` : `${v.y1}–${v.y2 || "günümüz"}${v.y2Tahmin ? " (bitiş tahmini)" : v.yilTsb ? " (TSB yıllarından)" : ""}`;
+const NA = `<span class="sub">Henüz veri yok</span>`;
+
+// Açılıştaki örnek kıyas: örnekteki motora en yakın model + en dolu paket
+function presetSlot(key) {
+  const f = BYKEY[key], h = HEDEF[key];
+  const score = m => { const v = f.versiyonlar.find(x => x.id === m.paketler[0].v);
+    return (m.resmi ? 0 : 2000) + (m.paketler.length > 1 ? 0 : 5000) + // resmi Türkiye paketli, paket seçenekli modeller önce
+      (h ? (v.yakit === h.yakit ? 0 : 1000) + Math.abs((v.hp || 0) - h.hp) + (v.y1 && v.y1 < 2012 ? 50 : 0) : 0); };
+  const m = [...f.modeller].sort((a, b) => score(a) - score(b))[0];
+  return { marka: f.marka, k: key, yil: m.y2 && m.y2 < 2026 ? m.y2 : 2026, m: m.id, p: m.paketler.length - 1 };
+}
+// Seçilen yılda üretilen modeller (motor/şanzıman grupları)
+// O yıl için Türkiye resmi verisi (arşiv katalog / fiyat listesi) varsa yalnızca o; yoksa Avrupa (cardata) verisi
+// Öncelik: resmi paket donanımlı güncel modeller → TSB (o yıl Türkiye'de satılan motor + paket) → Türkiye arşiv verisi → Avrupa verisi
+const yildaki = (f, yil) => {
+  const all = f.modeller.filter(m => m.tsb ? m.yillar.includes(yil) : m.y1 && m.y1 <= yil && (m.y2 || 2026) >= yil);
+  for (const ok of [m => m.resmi, m => m.tsb, m => m.tr]) { const l = all.filter(ok); if (l.length) return l; }
+  return all;
+};
+// Modelin seçilen yılda satılan paketleri (TSB paketlerinin yılları var); [indeks, paket]
+const yilPaket = (m, yil) => m.paketler.map((p, j) => [j, p]).filter(([, p]) => !p.yillar || !yil || p.yillar.includes(yil));
+// "En dolu" o yıl satılan paketler arasında en üst seviye (resmi listelerde belgeden gelir)
+const enDolu = (m, p, yil) => p.enDolu || (m.tsb && p.tier > 0 && yilPaket(m, yil).length > 1 && p.tier === Math.max(...yilPaket(m, yil).map(([, x]) => x.tier)));
+// Seçilen yılın nesil fotoğrafı; yoksa serinin genel fotoğrafı.
+// Aynı yılı birden çok dönem kapsıyorsa (makyaj yılı: ör. Fiesta 2013'te hem eski hem yeni kasa) MOTOR seçildiyse
+// o motorun satış yıllarıyla en çok örtüşen dönem seçilir (2008–2013 motoru → eski kasa, 2013–2017 motoru → yeni kasa);
+// motor seçilmemişse yıla uyan en yeni dönem.
+function fotoOf(f, yil, m = null) {
+  let aday = yil ? (f.nesiller || []).filter(n => n.y1 <= yil && (n.y2 || 2026) >= yil) : [];
+  // tam eşleşen nesil yoksa (geçiş/makyaj yılı, kaynakta 1–2 yıl kayma) ±2 yıl içindeki en yakın nesil
+  if (yil && !aday.length) { const uzak = n => n.y1 > yil ? n.y1 - yil : yil - (n.y2 || 2026);
+    const y = (f.nesiller || []).filter(n => uzak(n) <= 2).sort((a, b) => uzak(a) - uzak(b)); if (y.length) aday = [y[0]]; }
+  const ortu = n => !m || !m.y1 ? 0 : Math.max(0, Math.min(n.y2 || 2026, m.y2 || 2026) - Math.max(n.y1, m.y1) + 1);
+  // eşitlikte (makyaj yılında tek yıl satılan motor) motorun satış yıllarının ortası hangi döneme yakınsa o
+  const orta = n => !m || !m.y1 ? 0 : Math.abs((n.y1 + (n.y2 || 2026)) / 2 - (m.y1 + (m.y2 || 2026)) / 2);
+  const g = aday.sort((a, b) => ortu(b) - ortu(a) || orta(a) - orta(b) || b.y1 - a.y1)[0];
+  return g ? { ...g.foto, nesil: g.ad, makyaj: g.makyaj, ny: `${g.y1}–${g.y2 || "günümüz"}` } : f.foto;
+}
+
+const pkgLabel = p => p.ad + (p.enDolu ? " · en dolu paket" : "");
+function picker(s, i) {
+  const brands = [...new Set(FAMS.map(f => f.marka))];
+  s = s || {};
+  const opt = (val, label, sel, dis) => `<option value="${esc(val)}"${sel ? " selected" : ""}${dis ? " disabled" : ""}>${esc(label)}</option>`;
+  const sel = (lvl, label, ph, opts, enabled) =>
+    `<label class="step${enabled ? "" : " off"}"><span>${label}</span><select data-slot="${i}" data-lvl="${lvl}" aria-label="${label}"${enabled ? "" : " disabled"}>
+      <option value=""${opts.some(o => o.includes(" selected")) ? "" : " selected"} disabled>${ph}</option>${opts.join("")}</select></label>`;
+  const taken = slots.filter((x, j) => j !== i).map(x => x.k);
+  const seriler = s.marka ? FAMS.filter(f => f.marka === s.marka) : [];
+  const m = mdl(s), f = fam(s);
+  return `<div class="pick">
+    ${sel("marka", "Marka", "Marka seç", brands.map(b => opt(b, b, s.marka === b)), true)}
+    ${sel("seri", "Seri", "Seri seç", seriler.map(x => opt(x.key, x.model, s.k === x.key)), !!s.marka)}
+    ${sel("yil", "Model yılı", "Yıl seç", f ? f.yillar.map(y => opt(y, y, s.yil === y)) : [], !!f)}
+    ${sel("model", "Model", "Model seç", f && s.yil ? yildaki(f, s.yil).map(x => opt(x.id, `${x.ad}${x.y1 ? ` (${years(x)})` : ""}`, s.m === x.id)) : [], !!(f && s.yil))}
+    ${sel("paket", "Paket", "Paket seç", m ? yilPaket(m, s.yil).map(([j, p]) => opt(j, p.ad + (enDolu(m, p, s.yil) ? " · en dolu paket" : ""), s.p === j)) : [], !!m)}
+  </div>`;
+}
+
+function credit(f, yil, m = null) {
+  const p = fotoOf(f, yil, m);
+  const by = [p.yazar && `<a href="${esc(p.sayfa)}" target="_blank" rel="noopener">${esc(p.yazar.slice(0, 60))}</a>`,
+    p.lisans && (p.lisansUrl ? `<a href="${esc(p.lisansUrl)}" target="_blank" rel="noopener">${esc(p.lisans)}</a>` : esc(p.lisans))].filter(Boolean).join(" · ")
+    || `<a href="${esc(p.sayfa)}" target="_blank" rel="noopener">Wikimedia Commons</a>`;
+  const not = p.nesil ? ` <span title="${esc(p.nesil)}">· ${esc(p.ny)} ${p.makyaj ? "makyajlı kasa" : "nesli"}</span>`
+    : p.supheli ? ` <span class="twin" title="Fotoğraf aynı aracın başka bir pazar adına veya ikiz modeline ait olabilir">· benzer model</span>`
+    : yil && f.nesiller?.length ? ` <span class="twin" title="Bu yılın nesline ait fotoğraf bulunamadı">· nesil fotoğrafı yok</span>` : "";
+  return `<div class="credit">Foto: ${by}${not}</div>`;
+}
+function photo(f, rmIdx = null, yil = null, m = null) {
+  return `<figure class="photo"><img src="${esc(fotoOf(f, yil, m).src)}" alt="${esc(f.marka + " " + f.model + (yil ? " " + yil : ""))}" loading="lazy">${rmIdx != null ? `<button class="rm" data-rm="${rmIdx}" aria-label="Aracı kaldır" title="Kaldır">×</button>` : ""}</figure>`;
+}
+
+// Bölüm durumu: SEC_NOW o an yazılan bölüm; kapalı bölümlerin satırları gizlenir; SECS bölüm menüsünü besler
+const sakla = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const oku = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
+let SEC_NOW = "", SECS = [];
+const KADIM_ACIK = new Set([0]); // mobilde açık kontrol adımları (ilk adım açık başlar)
+const SECIM_ACIK = new Set(); // mobilde seçim kutuları açık olan sütunlar
+const KAPALI = new Set(oku("kiyas-kapali", []));
+const CHEV = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
+function row(label, sub, cells, bestIdx = []) {
+  // tüm araçlarda aynı olan satır "Sadece farklar" açıkken gizlenir
+  const dolu = cells.filter(c => c !== "");
+  const cls = (SEC_NOW && KAPALI.has(SEC_NOW) ? " gizli" : "") + (dolu.length > 1 && dolu.every(c => c === dolu[0]) ? " ayni" : "");
+  return `<div class="lab${cls}">${label}${sub ? `<small>${sub}</small>` : ""}</div>` +
+    cells.map((h, i) => `<div class="cell${bestIdx.includes(i) ? " best" : ""}${cls}"${bestIdx.includes(i) ? ' title="Bu satırda en iyi değer"' : ""}>${h}</div>`).join("");
+}
+function bestOf(vals, dir) {
+  const ok = vals.filter(v => v != null);
+  if (!dir || ok.length < 2) return [];
+  const t = dir > 0 ? Math.max(...ok) : Math.min(...ok);
+  return ok.every(v => v === t) ? [] : vals.map((v, i) => v === t ? i : -1).filter(i => i >= 0);
+}
+// bölüm içi alt başlık (ör. "Teknik ve Site Puanı" içinde Teknik puan / Site puanı / Teknik özellikler); bölüm kapalıysa gizlenir
+const altb = (t, p) => `<div class="altb${SEC_NOW && KAPALI.has(SEC_NOW) ? " gizli" : ""}"><h3>${t}</h3>${p ? `<p>${p}</p>` : ""}</div>`;
+// satın alma kontrol listesi — üç aşama (Türkiye'deki resmi sorgu kanalları); işaretlenmez, hatırlatmadır
+const KONTROL_ADIM = [
+  { ad: "Kayıtları sorgula", alt: "Araca bakmaya gitmeden önce", ikon: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5", maddeler: [
+    ["Hasar kaydı (TRAMER)", "e-Devlet “Trafik Poliçe ve Hasar Bilgileri” ya da 5664'e SMS. Kayıt yoksa bile ekspertiz şart."],
+    ["Kilometre ve muayene geçmişi", "PTT / e-Devlet araç kilometre sorgusu; muayenelerdeki km artışı düzenli mi?"],
+    ["Rehin, haciz ve borç", "Satıcı e-Devlet'ten gösterebilir; noter satıştan önce ayrıca kontrol eder."],
+    ["Açık geri çağırma", "Yetkili servise şasi numarasıyla açık kampanya olup olmadığını sorun."]] },
+  { ad: "Aracı incele", alt: "Yerinde ve ekspertizde", ikon: "M3 13l2-5a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 5v5h-3m-12 0H3v-5m0 0h18M7 18a2 2 0 1 0 0-.01M17 18a2 2 0 1 0 0-.01", maddeler: [
+    ["Bağımsız ekspertiz", "Satıcının yönlendirmediği bir firmada; boya-değişen, motor, şanzıman ve OBD arıza kodları."],
+    ["Bakım geçmişi", "Servis faturaları ya da dijital servis kaydı; periyodik bakımlar zamanında mı?"],
+    ["Test sürüşü", "Soğuk motorla çalıştırın; kalkış, vites geçişi, fren ve direksiyonda titreme ya da ses var mı?"]] },
+  { ad: "Güvenle satın al", alt: "Ödeme ve devir", ikon: "M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7zM8.5 12l2.5 2.5 4.5-5", maddeler: [
+    ["Satıcı ve ruhsat sahibi", "Ruhsat sahibi ile satıcı aynı kişi mi? Değilse vekâletnameyi görün."],
+    ["Şasi ve motor no", "Ruhsattaki numaralar araç üzerindekilerle aynı mı?"],
+    ["Noterde satış ve güvenli ödeme", "Ödemeyi noterdeki Güvenli Ödeme Sistemi üzerinden yapın; elden kapora vermeyin."]] }];
+// yasal uyarı: kontrol listesinde ve sayfa altında aynı metin
+const YASAL = "Bu sitedeki puanlar, fiyatlar, kronik sorunlar ve görüşler üretici teknik verilerine, resmi listelere (TSB, Euro NCAP, TÜV) ve kullanıcı yorumlarına dayanır; her araç için farklılık gösterebilir. Bilgiler yalnızca bilgilendirme amaçlıdır, satın alma tavsiyesi değildir. Aracın gerçek durumunu ancak bağımsız ekspertiz ve resmi sorgular gösterir.";
+{ const y = document.getElementById("yasalAlt"); if (y) y.innerHTML = `<b>Yasal uyarı:</b> ${YASAL}`; }
+function sec(id, t, p, kisa) {
+  SEC_NOW = id; SECS.push({ id, t: kisa || t.replace(/ · .*$/, "") });
+  const k = KAPALI.has(id);
+  return `<div class="sec${k ? " kapali" : ""}" id="${id}"><button class="sec-t" data-kapat="${id}" aria-expanded="${!k}" title="${k ? "Bölümü aç" : "Bölümü kapat"}"><h2>${t}</h2><span class="chev">${CHEV}</span></button>${p ? `<p>${p}</p>` : ""}</div>`;
+}
+
+function render() {
+  const grid = $("#grid");
+  const n = slots.length;
+  grid.style.setProperty("--n", n + (n < 3 ? 1 : 0));
+  const pad = arr => n < 3 ? [...arr, ""] : arr;
+  const ok = slots.map(done), vs = slots.map(ver), fs = slots.map(fam), ps = slots.map(pkg);
+  const tp = slots.map(s => done(s) ? teknikPuan(s) : null);
+  const ov = tp.map(t => t ? t.genel : null), top = Math.max(...ov.filter(v => v != null));
+  const sp = slots.map(sitePuan), sv = sp.map(t => t ? t.genel : null), stop = Math.max(...sv.filter(v => v != null));
+  // Seçimi tamamlanmamış sütun boş kalır; örnek verisi olmayan araçta "henüz veri yok"
+  let h = ""; SEC_NOW = ""; SECS = [];
+
+  // başlıklar: her parça ayrı grid satırı → tüm sütunlarda aynı hizada
+  const ph = (t) => `<div class="ph">${t}</div>`;
+  const HEAD = [
+    (s, i) => fs[i] ? photo(fs[i], i, s.yil, mdl(s)).replace("</figure>", credit(fs[i], s.yil, mdl(s)) + "</figure>") : `<figure class="photo"><div class="ph-img">${s.marka ? esc(s.marka) : "Araç seç"}</div><button class="rm" data-rm="${i}" aria-label="Sütunu kaldır" title="Kaldır">×</button></figure>`,
+    (s, i) => {
+      const f = fs[i], v = vs[i], p = ps[i];
+      if (!ok[i]) return `<div class="bm" lang="en">${esc(s.marka || "")}&nbsp;</div><h3>${f ? esc(f.model) : "Yeni araç"}</h3>
+        <div class="var">${!f ? "Marka ve seri seçin" : !s.yil ? "Model yılını seçin" : s.m == null ? "Model seçin" : "Paket seçin"}</div><div class="meta">${s.yil ? `<span>${s.yil} model</span>` : ""}<span class="pk">Seçim bekleniyor</span></div>`;
+      return `<div class="bm" lang="en">${esc(f.marka)}</div><h3>${esc(f.model)}</h3>
+        <div class="var" title="${esc(v.ad)}">${esc(mdl(s).ad)}</div>
+        <div class="meta"><span class="pk${enDolu(mdl(s), p, s.yil) ? " endolu" : ""}">${esc(p.ad)}${enDolu(mdl(s), p, s.yil) ? " · En dolu" : ""}</span>${[s.yil && `${s.yil} model`, v.yakit].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("")}</div>`;
+    },
+    (s, i) => { // teknik ve site puanı yan yana iki küçük kutu
+      if (!ok[i]) return `<div class="skor2"><div class="skor none"><small><b>—</b>Seçim tamamlanınca görünür</small></div></div>`;
+      const kutu = (v, ad, alt, en) => v == null ? `<div class="skor none"><small><b>${ad} yok</b>${alt}</small></div>`
+        : `<div class="skor"><div class="ring k" style="--p:${v};--c:${tone(v)}"><span>${v}</span></div><small><b>${ad}</b>${alt}</small>${en ? '<span class="winner">En iyi</span>' : ""}</div>`;
+      const t = tp[i], st = sp[i];
+      return `<div class="skor2">${kutu(t && t.genel != null ? t.genel : null, "Teknik puan", t && t.genel != null ? (t.adet === 3 ? "Perf., konfor, donanım" : "Donanım verisi yok") : "Teknik veri yetersiz", ov[i] === top && ov.filter(x => x != null).length > 1)}${kutu(st ? sv[i] : null, "Site puanı", st ? (st.adet === 2 ? "Değer, sorunlar" : st.scores.pia != null ? "Yalnız değer koruma" : "Yalnız sorunlar") : "Kasko ve motor verisi yok", !!st && sv[i] === stop && sv.filter(x => x != null).length > 1)}</div>`; },
+    // seçim: masaüstünde hep açık; mobilde seçimi tamamlanmış araçta "Aracı değiştir" düğmesinin arkasında
+    (s, i) => !ok[i] ? picker(s, i) : `<button class="secim-ac" data-secim="${i}" aria-expanded="${SECIM_ACIK.has(i)}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>
+      <span>Değiştir</span>${CHEV}</button><div class="secim${SECIM_ACIK.has(i) ? " acik" : ""}">${picker(s, i)}</div>`];
+  HEAD.forEach((fn, r) => {
+    const pos = r === 0 ? " first" : r === HEAD.length - 1 ? " last" : "";
+    h += `<div class="lab hl${pos}"></div>`;
+    slots.forEach((s, i) => { h += `<div class="cell hc${pos}${ok[i] ? "" : " wait"}">${fn(s, i)}</div>`; });
+    if (r === 0 && n < 3) h += `<div class="cell hc first last addcell" style="grid-row: span ${HEAD.length}"><div class="empty"><div class="plus">+</div><div>Araç ekle</div>${picker(null, n)}</div></div>`;
+  });
+
+  if (!ok.some(Boolean)) { grid.innerHTML = h; sonra(); return; }
+
+
+  // puan kartı: halka + genel puan, alt puanlar (değer, çubuk, açıklama) tek hücrede
+  const puanKart = (t, cats, bosMetin, notFn) => {
+    if (!t || t.genel == null && !cats.some(x => t && t.scores[x.k] != null)) return `<span class="sub">${bosMetin}</span>`;
+    const g = t.genel;
+    return `<div class="pkart">${g != null ? `<div class="pkart-ust"><div class="ring kucuk" style="--p:${g};--c:${tone(g)}"><span>${g}</span></div><small>${notFn(t)}</small></div>` : ""}
+      <div class="pkart-alt">${cats.map(x => { const v = t.scores[x.k];
+        return `<div class="pm"><div class="pm-ust"><span>${x.n}</span>${v == null ? `<em>veri yok</em>` : `<b style="color:${tone(v)}">${v}</b>`}</div>
+          ${v == null ? "" : `<div class="track"><div class="fill" style="width:${v}%;background:${tone(v)}"></div></div>${t.acik[x.k] ? `<small>${esc(t.acik[x.k])}</small>` : ""}`}</div>`; }).join("")}</div></div>`; };
+  if (ok.some(Boolean)) {
+    h += sec("puan", "Teknik ve Site Puanı", "İkisi de 100 üzerinden. Teknik puan üretici verisinden; site puanı kasko değeri ve bilinen sorunlardan hesaplanır.");
+    h += row("Teknik puan", `${DAG.acc ? DAG.acc.length.toLocaleString("tr-TR") : ""} versiyon içindeki sıra`, pad(tp.map((t, i) => !ok[i] ? ""
+      : puanKart(t, PCATS, "Teknik veri yetersiz", t => t.adet === 3 ? "Performans, konfor ve donanımın ortalaması" : "Performans ve konforun ortalaması · resmi donanım listesi yok"))), bestOf(ov, 1));
+    h += row("Site puanı", `Değer koruma ${DAG.dk ? DAG.dk.length.toLocaleString("tr-TR") : ""} paket içindeki sıra`, pad(sp.map((t, i) => !ok[i] ? ""
+      : puanKart(t, SCATS, "Kasko geçmişi ve motor profili yok", t => t.adet === 2 ? "Değer koruma ve bilinen sorunların ortalaması" : t.scores.pia != null ? "Yalnız değer koruma" : "Yalnız bilinen sorunlar"))), bestOf(sv, 1));
+  }
+  {
+  // teknik özellikler: ~20 satır yerine 5 grup; her hücrede etiket–değer listesi, ölçü başına en iyi değer yeşil
+  h += altb("Teknik özellikler", "Üretici verisi; yeşil değer o ölçüde en iyisi, — kaynakta yok.");
+  const SP = Object.fromEntries(SPECS.map(s => [s.k, s]));
+  const TGRUP = [
+    ["Genel", null, [["Geçerli yıllar", years], ["Kasa", v => v.kasa], ["Yakıt", v => v.yakit],
+      ["Şanzıman", v => [v.vites, v.vs && `${v.vs} ileri`].filter(Boolean).join(", ")], ["Çekiş", v => CEKIS[v.cekis] || v.cekis]]],
+    ["Motor ve performans", null, ["cc", "hp", "nm", "acc", "vmax"]],
+    ["Tüketim ve enerji", null, ["cons", "co2", "bat", "menzil", "tank"]],
+    ["Boyutlar ve ağırlık", null, ["len", "wid", "hei", "wb", "trunk", "kg"]]];
+  for (const [gad, , kal] of TGRUP) {
+    // metin alanları (Genel) ya da sayısal ölçüler; hiçbir araçta olmayan ölçü listelenmez
+    const satirlar = kal.map(k => {
+      if (Array.isArray(k)) { const [ad, fn] = k, c = vs.map(v => v ? fn(v) || null : null); return c.some(Boolean) ? { ad, c: c.map(x => x ? esc(x) : null), en: [] } : null; }
+      const s = SP[k], vals = vs.map(v => v ? v[k] ?? null : null); if (vals.every(x => x == null)) return null;
+      return { ad: s.n, u: s.u, c: vals.map(x => x == null ? null : x.toLocaleString("tr-TR")), en: bestOf(vals, s.better) };
+    }).filter(Boolean);
+    if (!satirlar.length) continue;
+    h += row(gad, "", pad(slots.map((s, i) => !ok[i] ? "" : `<dl class="tdl">${satirlar.map(r => `<dt>${r.ad}${r.u ? ` <small>${r.u}</small>` : ""}</dt><dd${r.en.includes(i) ? ' class="en"' : ""}>${r.c[i] ?? "—"}</dd>`).join("")}</dl>`)));
+  }
+  // kaynak ve not: uzun metin kısaltılır, tamamı tıklayınca açılır
+  const kisa = x => !x ? "" : x.length <= 70 ? esc(x) : `<details class="uzun"><summary>${esc(x.slice(0, 60).replace(/\s+\S*$/, ""))}…</summary>${esc(x)}</details>`;
+  h += row("Kaynak ve not", "", pad(vs.map((v, i) => !ok[i] || !v ? "" : `<div class="tkay"><span>${kisa(v.tr ? v.kaynak.replace(/\s*\(https?:[^)]*\)/g, "") : "Avrupa verisi · cardata.wiki")}</span>${v.not ? `<span class="sub">${kisa(v.not)}</span>` : ""}</div>`)));
+  }
+  // piyasa değeri: gerçek veri — TSB kasko değer listesi (seçilen paketin TSB tipleri × model yılı)
+  if (ok.some(Boolean) && KASKO) {
+    const kv = ps.map((p, i) => ok[i] && p && p.kasko ? p.kasko[slots[i].yil] ?? null : null);
+    const yok = i => `<span class="sub">${ps[i] && ps[i].kaskoNot ? esc(ps[i].kaskoNot) : ps[i] && ps[i].fiyat ? "Sıfır araç: liste fiyatına bakın" : "Bu paket ve yıl için TSB değeri yok"}</span>`;
+    // 2. el aralığı: TSB değeri (birden çok tip varsa en düşük–en yüksek) ±%10, 10 bin TL'ye yuvarlı
+    const ar = kv.map(v => v == null ? null : Array.isArray(v) ? [v[0] * .9, v[1] * 1.1] : [v * .9, v * 1.1]).map(r => r && r.map(x => Math.round(x / 1e4) * 1e4));
+    h += sec("deger", "Piyasa Değeri", `${esc(KASKO.donem)} TSB kasko listesine dayanır. 2. el aralığı kasko değerinin ±%10'udur; km, hasar kaydı ve boyaya göre ilan fiyatları bu bandın dışına çıkabilir.`);
+    // 1) değer kartı: tahmini aralık + bant (alt uç · kasko · üst uç)
+    h += row("Piyasa değeri", "Tahmini 2. el aralığı", pad(ar.map((r, i) => { if (!ok[i]) return ""; if (r == null) return yok(i);
+      const v = kv[i], k = Array.isArray(v) ? `${mn(v[0])} – ${mn(v[1])}` : mn(v);
+      return `<div class="pdeger"><span class="big">${mn(r[0])} – ${mn(r[1])} TL</span>
+        <div class="pbant"><i></i><b title="TSB kasko değeri"></b></div>
+        <div class="pbant-e"><span>${mn(r[0])}</span><span>Kasko ${k}</span><span>${mn(r[1])}</span></div>
+        ${Array.isArray(v) ? `<div class="sub">Pakette birden çok tip (kasa, kapı sayısı) var</div>` : ""}</div>`; })));
+    // 2) fiyat eğilimi: aynı paketin aynı model yılı, önceki TSB listelerinde (aynı tipler) → bugüne değişim; katalog geneliyle kıyas
+    if (KASKO.gecmis && KASKO.gecmis.length) {
+      const D = [...KASKO.gecmis, KASKO.donem], yuzde = x => `${x >= 0 ? "+" : "−"}%${nf(Math.abs(x * 100).toFixed(1))}`;
+      const eg = ps.map((p, i) => { if (!ok[i] || kv[i] == null || !p.kaskoGecmis) return null;
+        const g = p.kaskoGecmis[slots[i].yil]; if (!g) return null;
+        const simdi = Array.isArray(kv[i]) ? (kv[i][0] + kv[i][1]) / 2 : kv[i], seri = [...g, simdi];
+        const ilk = seri.findIndex(Boolean); if (ilk === seri.length - 1) return null;
+        const deg = simdi / seri[ilk] - 1, gen = KASKO.genel[ilk] ? KASKO.genel[ilk] - 1 : null;
+        return { seri, ilk, deg, gen, fark: gen == null ? null : (1 + deg) / (1 + gen) - 1 }; });
+      if (eg.some(Boolean)) h += row("Fiyat eğilimi", `${D[0]} → ${D.at(-1)}`, pad(eg.map((e, i) => { if (!ok[i]) return "";
+        if (!e) return `<span class="sub">${kv[i] == null ? "—" : "Önceki listelerde bu paket yok"}</span>`;
+        const v = e.seri.map((x, j) => [j, x]).filter(([, x]) => x), lo = Math.min(...v.map(x => x[1])), hi = Math.max(...v.map(x => x[1]));
+        const W = 120, H = 34, X = j => 4 + j * (W - 8) / (e.seri.length - 1), Y = x => hi === lo ? H / 2 : 4 + (hi - x) * (H - 8) / (hi - lo);
+        const renk = e.deg >= 0 ? "var(--good)" : "var(--bad)";
+        const svg = `<svg class="spark" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${D[e.ilk]} ile ${D.at(-1)} arasında ${yuzde(e.deg)}">
+          <polyline points="${v.map(([j, x]) => `${X(j).toFixed(1)},${Y(x).toFixed(1)}`).join(" ")}" fill="none" stroke="${renk}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+          ${v.map(([j, x]) => `<circle cx="${X(j).toFixed(1)}" cy="${Y(x).toFixed(1)}" r="2.6" fill="${renk}"><title>${D[j]}: ${mn(x)} TL</title></circle>`).join("")}</svg>`;
+        const kar = e.fark == null ? "" : e.fark > .02 ? `<span class="rozet gecerli">Piyasadan hızlı</span>` : e.fark < -.02 ? `<span class="rozet kotu">Piyasanın gerisinde</span>` : `<span class="rozet bitti">Piyasayla aynı</span>`;
+        return `<div class="pegil"><div class="egilim">${svg}<div><b style="color:${renk}">${yuzde(e.deg)}</b><div class="sub">${D[e.ilk]}'ten beri</div></div></div>
+          ${e.gen != null ? `<div class="pegil-k">${kar}<span class="sub">Katalog geneli ${yuzde(e.gen)}</span></div>` : ""}
+          <div class="pdonem">${e.seri.map((x, j) => x ? `<span><em>${D[j].replace(/ 20(\d\d)$/, " ’$1")}</em>${mn(x)}</span>` : "").join("")}</div></div>`; })),
+        bestOf(eg.map(e => e && e.fark), 1));
+    }
+    // 3) aynı paketin diğer model yıllarının TSB değeri: yaşa göre fiyat
+    const yy = ps.map((p, i) => ok[i] && p && p.kasko ? Object.entries(p.kasko).map(([y, v]) => [+y, Array.isArray(v) ? (v[0] + v[1]) / 2 : v]).filter(([, v]) => v > 0).sort((a, b) => b[0] - a[0]) : []);
+    if (yy.some(l => l.length > 1)) h += row("Model yılına göre", "Aynı paketin kasko değeri", pad(yy.map((l, i) => !ok[i] ? "" : l.length < 2 ? `<span class="sub">Tek model yılı</span>`
+      : `<div class="yillar">${l.slice(0, 6).map(([y, v]) => `<span${y === slots[i].yil ? ' class="on"' : ""}><em>${y}</em>${mn(v)}</span>`).join("")}</div>`)));
+    // 4) ilan kartı: fiyat + km girişi, karar, km notu ve ilan sitelerine bağlantı (veri toplanmaz, veri çekilmez)
+    const slug = x => String(x).toLocaleLowerCase("tr-TR").replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    h += row("İlan değerlendir", "Baktığınız ilanın fiyatı ve km'si", pad(kv.map((v, i) => { if (!ok[i]) return "";
+      const s = slots[i], il = s.ilan || {}, orta = v == null ? null : Array.isArray(v) ? (v[0] + v[1]) / 2 : v, ms = `${slug(fs[i].marka)}-${slug(fs[i].model)}`;
+      let out = `<div class="pilan"><div class="ilan"><label><span>Fiyat (TL)</span><input inputmode="numeric" data-ilan="${i}" data-alan="f" value="${il.f ? il.f.toLocaleString("tr-TR") : ""}" placeholder="${orta ? (Math.round(orta / 1e4) * 1e4).toLocaleString("tr-TR") : ""}"></label>
+        <label><span>Km</span><input inputmode="numeric" data-ilan="${i}" data-alan="km" value="${il.km ? il.km.toLocaleString("tr-TR") : ""}" placeholder="${(Math.max(1, 2026 - s.yil) * 15000).toLocaleString("tr-TR")}"></label></div>`;
+      if (il.f && orta) { const r = il.f / orta, fark = Math.round((r - 1) * 100);
+        const [cls, ad, not] = r < .85 ? ["bad", "Piyasanın çok altında", "Hasar kaydı, km ve ekspertizi mutlaka kontrol edin"] : r < .9 ? ["good", "Uygun fiyat", "Kasko değerinin biraz altında"]
+          : r <= 1.1 ? ["acc", "Piyasa aralığında", "Kasko değerine yakın"] : r <= 1.2 ? ["warn", "Biraz pahalı", "Pazarlık payı olabilir"] : ["bad", "Pahalı", "Kasko değerinin belirgin üstünde"];
+        out += `<div class="karar ${cls}"><b>${ad}</b><span>${fark === 0 ? "Kasko değeriyle aynı" : `Kasko değerinin %${Math.abs(fark)} ${fark < 0 ? "altında" : "üstünde"}`} · ${not}</span></div>`; }
+      else if (il.f) out += `<div class="sub">Bu paket ve yıl için TSB değeri olmadığından fiyat değerlendirilemiyor</div>`;
+      else out += `<div class="sub">Fiyat girince kasko değeriyle kıyaslanır; girilen bilgi hiçbir yere gönderilmez.</div>`;
+      if (il.km) { const bek = Math.max(1, 2026 - s.yil) * 15000, r = il.km / bek;
+        out += `<div class="sub kmnot">${r < .6 ? "Yaşına göre düşük km: sayaç geçmişini (PTT km sorgusu) kontrol edin" : r > 1.3 ? "Yaşına göre yüksek km: fiyat aralığın alt ucunda olmalı" : "Yaşına göre normal km"} (ortalama ~${bek.toLocaleString("tr-TR")} km)</div>`; }
+      out += `<div class="ilink"><span>İlanlara bak</span><a href="https://www.arabam.com/ikinci-el/otomobil/${ms}?minyear=${s.yil}&maxyear=${s.yil}" target="_blank" rel="noopener">arabam.com ↗</a><a href="https://www.sahibinden.com/${ms}" target="_blank" rel="noopener">sahibinden.com ↗</a></div></div>`;
+      return out; })));
+  }
+  // sahip olma maliyeti: yakıt (resmi ortalama tüketim × yıllık km × pompa fiyatı) + 2026 MTV
+  if (ok.some(Boolean)) {
+    const yk = vs.map((v, i) => ok[i] ? yakitMaliyet(v) : null), mt = vs.map((v, i) => ok[i] ? mtv(v, slots[i].yil) : null);
+    h += sec("maliyet", "Maliyet", "Yakıt ve motorlu taşıtlar vergisi (MTV). Sigorta, bakım ve lastik dahil değil.");
+    // ayar şeridi: yıllık km girişi + hesapta kullanılan pompa fiyatları (tüm araçlar için ortak)
+    const g = SEC_NOW && KAPALI.has(SEC_NOW) ? " gizli" : "";
+    h += `<div class="mayar${g}"><div class="mayar-ic">
+      <label class="mkm"><span>Yıllık km</span><input class="kmgir" inputmode="numeric" id="yillikKm" value="${YILLIK_KM.toLocaleString("tr-TR")}" aria-label="Yıllık km"></label>
+      <div class="mfiyat"><span>Pompa fiyatı · ${YAKIT_TARIH}</span><div>${Object.entries(YAKIT_FIYAT).map(([t, f]) => `<i>${ADAY[t][0].toLocaleUpperCase("tr-TR") + ADAY[t].slice(1)} <b>${nf(f.toFixed(2))} TL</b></i>`).join("")}</div></div>
+      <p class="mnot">MTV 2026 tarifesinden; tescil yılı model yılı kabul edilir. 2018 sonrası araçlarda vergi ilk tescildeki taşıt değerine göre değiştiği için aralık gösterilir.</p></div></div>`;
+    // yıllık maliyet kartı: toplam, aylık, yakıt/MTV oranı çubuğu ve kalem kalem döküm
+    const top = slots.map((s, i) => yk[i] && mt[i] ? [yk[i].tl + mt[i].min, yk[i].tl + mt[i].max] : null);
+    const yuv = x => Math.round(x / 100) * 100;
+    h += row("Yıllık maliyet", "Yakıt + MTV", pad(slots.map((s, i) => { if (!ok[i]) return "";
+      const v = vs[i], y = yk[i], m = mt[i], t = top[i], ev = yakitTuru(v && v.yakit) === "elektrik";
+      const ust = t ? `<div class="mtop"><span class="big">${mn(Math.round(t[0] / 1e3) * 1e3)}${Math.round(t[1] / 1e3) !== Math.round(t[0] / 1e3) ? ` – ${mn(Math.round(t[1] / 1e3) * 1e3)}` : ""} TL</span><small>/ yıl · ayda ~${tl(yuv(t[0] / 12))}</small></div>
+          <div class="moran" title="Yakıt ve MTV payı"><i class="y" style="width:${Math.round(y.tl / t[0] * 100)}%"></i><i class="m"></i></div>`
+        : `<div class="mtop"><span class="sub">${ev ? "Elektrikli: şarj ve MTV ayrı hesaplanmadı" : "Toplam hesaplanamadı"}</span></div>`;
+      const yKalem = y ? `<div class="mkalem"><span><i class="nokta y"></i>Yakıt</span><b>${tl(yuv(y.tl))}</b><small>${Math.round(y.lt).toLocaleString("tr-TR")} lt ${ADAY[y.t]} · ${nf(v.cons)} lt/100 km</small></div>`
+        : `<div class="mkalem"><span><i class="nokta y"></i>Yakıt</span><b>—</b><small>${ev ? "Şarj maliyeti hesaplanmadı" : "Tüketim verisi yok"}</small></div>`;
+      const mKalem = m ? `<div class="mkalem"><span><i class="nokta m"></i>MTV</span><b>${m.min === m.max ? tl(m.min) : `${tl(m.min)} – ${tl(m.max)}`}</b><small>${esc(m.acik)}</small></div>`
+        : `<div class="mkalem"><span><i class="nokta m"></i>MTV</span><b>—</b><small>${ev ? "Elektrikliye ayrı tarife" : "Motor hacmi bilinmiyor"}</small></div>`;
+      return `<div class="mkart">${ust}<div class="mdok">${yKalem}${mKalem}</div></div>`; })), bestOf(top.map(t => t && t[0]), -1));
+    // garanti durumu: teslim tarihi model yılının başı varsayılır; km, "İlan değerlendir"e girilen değer
+    if (GARANTI) {
+      const BUGUN = 2026 + 10.9 / 12; // 28 Kasım 2026
+      const ga = slots.map((s, i) => { if (!ok[i]) return null;
+        const marka = String(s.marka || "").toUpperCase(), mg = GARANTI.markalar[marka], yas = BUGUN - s.yil, km = s.ilan && s.ilan.km;
+        const g = mg || { yil: GARANTI.yasal.yil, ad: "Yasal garanti" }, kalanAy = Math.floor((g.yil - yas) * 12);
+        const kmBitti = g.km && km && km >= g.km;
+        return { g, mg, kalanAy, km, kmBitti, devam: kalanAy > 0 && !kmBitti }; });
+      h += row("Garanti", "Teslim, model yılı başı varsayıldı", pad(ga.map((x, i) => { if (!x) return "";
+        const sure = `${x.g.yil} yıl${x.g.km ? ` / ${x.g.km.toLocaleString("tr-TR")} km` : ""}`;
+        const durum = x.devam ? `<span class="rozet gecerli">Muhtemelen devam ediyor</span><small>~${x.kalanAy} ay kaldı${x.g.km && !x.km ? " · km için “İlan değerlendir”e km girin" : ""}</small>`
+          : `<span class="rozet bitti">Bitmiş</span><small>${x.kmBitti ? `${x.km.toLocaleString("tr-TR")} km ile sınır aşıldı` : "Süresi dolmuş"}</small>`;
+        return `<div class="mgar">${durum}<div class="sub">${esc(x.g.ad)}: ${sure}${x.mg ? ` · <a href="${esc(x.mg.url)}" target="_blank" rel="noopener">kaynak</a>` : " · marka uzatması doğrulanamadı"}</div></div>`; })));
+    }
+  }
+
+  if (ok.some(Boolean)) {
+    // motor ailesi: birden çok marka/modelde kullanılan motor, kullanan diğer seriler ve motora özel kullanıcı görüşleri
+    const mo = vs.map((v, i) => ok[i] && v && v.mt != null ? MOTOR[v.mt] : null);
+    h += sec("motor", "Motor", "Aynı motor başka markalarda da kullanılır; görüşler forum ve kullanıcı yorumlarından özetlendi.");
+    const M = fn => pad(slots.map((s, i) => !ok[i] ? "" : mo[i] ? fn(mo[i], s, i) : `<span class="sub">Bu motor için henüz ortak motor profili yok</span>`));
+    // motor kartı: ad + üretici + bu aracın motoru, özet, övülen/şikâyet edilen listeleri, katlanır kaynaklar
+    h += row("Motor ailesi", "Özet ve sahip görüşleri", M((m, s, i) => `<div class="mkart2">
+      <div class="mbas"><span class="mbas-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h2l2-3h6l2 3h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2l-2 2H8l-2-2H4z"/><path d="M10 7V5h4v2"/></svg></span>
+        <div><b>${esc(m.ad)}</b><small>${esc(m.uretici)}${vs[i] ? ` · bu araçta ${esc([vs[i].cc && nf((vs[i].cc / 1000).toFixed(1)) + " lt", vs[i].hp && vs[i].hp + " HP"].filter(Boolean).join(" · "))}` : ""}</small></div></div>
+      <p class="mozet">${esc(m.ozet)}</p>
+      <div class="martieksi"><div><span class="mbaslik iyi">Övülen</span><ul>${m.artilar.map(p => `<li class="iyi">${esc(p)}</li>`).join("")}</ul></div>
+        <div><span class="mbaslik kotu">Şikâyet edilen</span><ul>${m.eksiler.map(p => `<li class="kotu">${esc(p)}</li>`).join("")}</ul></div></div>
+      <details class="mkay"><summary>Kaynaklar (${m.kaynaklar.length})</summary><div class="src-col">${m.kaynaklar.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.ad)}</a>`).join("")}</div></details></div>`));
+    // aynı motoru kullanan diğer seriler: ilk 8 görünür, kalanı "+N daha" ile açılır; tıklayınca karşılaştırmaya eklenir
+    h += row("Aynı motorlu araçlar", "Tıklayınca karşılaştırmaya eklenir", M((m, s) => { const l = m.seriler.filter(x => x.key !== s.k);
+      if (!l.length) return `<span class="sub">Katalogda başka seri yok</span>`;
+      const btn = x => `<button class="tag motor-ara" data-add="${esc(x.key)}">${esc(x.ad)}</button>`;
+      // mobil: markaya göre gruplu, çipte yalnız model adı (dar sütunda 2–3 çip yan yana sığar)
+      const grup = xs => { const g = new Map(); xs.forEach(x => { const f = BYKEY[x.key], b = f ? f.marka : x.ad.split(" ")[0];
+          if (!g.has(b)) g.set(b, []); g.get(b).push(`<button class="tag motor-ara" data-add="${esc(x.key)}" title="${esc(x.ad)}">${esc(f ? f.model : x.ad)}</button>`); });
+        return `<div class="mgrup">${[...g].map(([b, c]) => `<div><em>${esc(b)}</em><div class="tags">${c.join("")}</div></div>`).join("")}</div>`; };
+      return `<div class="mseri"><span class="sub">${l.length} seri</span><div class="tags mduz">${l.slice(0, 8).map(btn).join("")}</div>${grup(l.slice(0, 8))}
+        ${l.length > 8 ? `<details class="mdaha"><summary>+${l.length - 8} seri daha</summary><div class="tags mduz">${l.slice(8).map(btn).join("")}</div>${grup(l.slice(8))}</details>` : ""}</div>`; }));
+  }
+  if (ok.some(Boolean)) {
+    // gerçek veri: kaynaklarda belgelenmiş motor/şanzıman sorunları (data/manuel/kronik.json), seçilen model yılına göre
+    h += sec("bilinen", "Kronik Sorunlar", "Seçilen model yılının motor ve şanzıman sorunları. Her araçta görülmez; servis kayıtlarına bakın.");
+    const kl = slots.map((s, i) => !ok[i] ? null : (vs[i] && vs[i].kr || []).map(j => KRONIK[j]).filter(k => k && (!s.yil || (s.yil >= k.yil[0] && s.yil <= k.yil[1]))));
+    // 1) özet: durum rozeti + ağırlık dağılımı; en az ağırlıklı sorunu olan "en iyi"
+    const ceza = kl.map(l => l ? l.reduce((a, k) => a + KR_CEZA[k.agirlik] * (k.tur ? 0.7 : 1), 0) : null);
+    h += row("Özet", "Seçilen model yılı", pad(kl.map((l, i) => { if (!l) return "";
+      if (!l.length) return `<div class="kroz"><span class="kr-ozet temiz">✓ Kayıtlı sorun yok</span><small>Bu motor ve şanzıman için listemizde sorun yok</small></div>`;
+      const say = a => l.filter(k => k.agirlik === a).length, belg = l.filter(k => !k.tur).length;
+      return `<div class="kroz"><span class="kr-ozet${say(3) ? " agir" : ""}">⚠ ${l.length} sorun</span>
+        <div class="kr-say">${[3, 2, 1].filter(say).map(a => `<span style="--sev:${SEV[a][1]}">${say(a)} ${SEV[a][0].toLowerCase()}</span>`).join("")}</div>
+        <small>${belg} belgelenmiş · ${l.length - belg} kullanıcı bildirimi</small></div>`;
+    })), bestOf(ceza, -1));
+    // 2) sorunlar: belgelenmiş ve kullanıcı bildirimi tek listede, ağırdan hafife; türü kartın üstünde rozetle
+    h += row("Sorunlar", "Belgelenmiş ve kullanıcı bildirimi", pad(slots.map((s, i) => { if (!ok[i]) return "";
+      const l = [...kl[i]].sort((a, b) => b.agirlik - a.agirlik || !!a.tur - !!b.tur);
+      if (!l.length) return `<span class="kr-bos">✓ Kayıtlı sorun yok</span>`;
+      return `<div class="issues">${l.map(k => { const [nm, col] = SEV[k.agirlik];
+        const ks = k.kaynaklar || [{ url: k.url, ad: k.kaynak }];
+        return `<div class="issue" style="--sev:${col}"><div class="ust"><span class="sev">${nm}</span><span class="tur${k.tur ? "" : " belge"}">${k.tur ? "Kullanıcı bildirimi" : "Belgelenmiş"}</span><span class="yil">${k.yil[0]}–${k.yil[1]}</span></div>
+          <span class="t">${esc(k.baslik)}</span><p class="acik">${esc(k.aciklama)}</p>
+          <details class="kaynak"><summary>Kaynaklar (${ks.length})</summary><span class="m src-list">${ks.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.ad)}</a>`).join("")}</span></details></div>`; }).join("")}</div>`;
+    })));
+    // 3) güvenilirlik istatistiği: TÜV Report muayene kusur oranı, aracın yaşına denk gelen grupta (muayene yılı − model yılı)
+    if (TUV) {
+      const tv = slots.map((s, i) => { if (!ok[i]) return null; const l = TUV.modeller[s.k]; if (!l) return { yok: true };
+        const yas = TUV.muayeneYili - s.yil, g = l.find(([a]) => { const [x, y] = a.split("-").map(Number); return yas >= x && yas <= y; });
+        return { l, g, yas }; });
+      h += row("TÜV muayene", `${esc(TUV.rapor)} · Almanya`, pad(tv.map((t, i) => { if (!ok[i]) return "";
+        if (t.yok) return `<span class="sub">Bu seri TÜV tablolarında yok</span>`;
+        const satir = t.l.map(([a, p]) => `<span${t.g && t.g[0] === a ? ' class="on"' : ""}><em>${a} yaş</em>%${nf(p)}</span>`).join("");
+        let ana = `<span class="sub">Bu yaş (${t.yas}) için tablo yok</span>`;
+        if (t.g) { const of = TUV.toplam[t.g[0]], oran = t.g[2] / of, renk = oran <= .33 ? "var(--good)" : oran <= .66 ? "var(--warn)" : "var(--bad)";
+          ana = `<div class="tuv-ust"><b style="color:${renk}">%${nf(t.g[1])}</b><span>kusurlu · ${t.g[0]} yaş grubu</span></div>
+            <div class="tuv-sira" title="${t.g[2]}. / ${of} model"><i style="left:${(t.g[2] - 1) / Math.max(1, of - 1) * 100}%;background:${renk}"></i></div>
+            <div class="tuv-e"><span>En iyi</span><span>${t.g[2]}. / ${of} model</span><span>En kötü</span></div>`; }
+        return `<div class="tuv">${ana}<div class="yillar">${satir}</div></div>`; })),
+        bestOf(tv.map(t => t && t.g ? t.g[2] / TUV.toplam[t.g[0]] : null), -1));
+    }
+    SECS[SECS.length - 1].say = kl.reduce((a, l) => a + (l ? l.length : 0), 0); // menüde kırmızı sayı rozeti
+  }
+  if (ok.some(Boolean)) {
+    // güvenlik: Euro NCAP çarpışma testi (seri + model yılına göre nesil) ve paketteki aktif güvenlik donanımı
+    const nc = slots.map((s, i) => !ok[i] ? null : GUVEN.testler.find(t => t.key === s.k && s.yil >= t.y1 && s.yil <= t.y2) || null);
+    h += sec("guvenlik", "Güvenlik", "Euro NCAP çarpışma testi ve seçilen paketteki aktif güvenlik donanımı. Yıldızlar test yılının kriterlerine göredir; farklı yılların testleri birebir kıyaslanamaz.");
+    // Euro NCAP kartı: yıldız + geçerlilik rozeti, test edilen nesil, 4 alt puan, not ve kaynak bağlantısı tek hücrede
+    const yildiz = n => `<span class="yildiz" aria-label="${n} yıldız">${"★".repeat(n)}<i>${"★".repeat(5 - n)}</i></span>`;
+    const AD = ["Yetişkin", "Çocuk", "Yaya", "Sürüş destek"];
+    h += row("Euro NCAP", "Çarpışma testi", pad(nc.map((t, i) => { if (!ok[i]) return "";
+      if (!t) return `<div class="ncap bos"><span class="sub">${GUVEN.testYok.includes(slots[i].k) ? "Euro NCAP'te bu model için test bulunamadı" : "Bu nesil için henüz test kaydı eklenmedi"}</span></div>`;
+      const eski = 2026 - t.test > 6;
+      return `<div class="ncap">
+        <div class="ncap-ust">${t.yildiz != null ? yildiz(t.yildiz) : `<span class="ncap-dog">Yıldız doğrulanamadı</span>`}
+          <span class="rozet ${eski ? "eski" : "gecerli"}">${t.test} · ${eski ? "süresi dolmuş" : "geçerli"}</span></div>
+        <div class="sub">${t.y1}–${t.y2} model nesli</div>
+        ${t.yp ? `<div class="ncp">${t.yp.map((v, j) => v == null ? "" : `<div class="ncp-m"><span>${AD[j]}</span><b>%${v}</b><div class="track"><div class="fill" style="width:${v}%;background:${tone(v)}"></div></div></div>`).join("")}</div>` : ""}
+        ${t.not ? `<p class="ncap-not">${esc(t.not)}</p>` : ""}
+        <a class="ncap-src" href="${esc(t.url)}" target="_blank" rel="noopener">Euro NCAP sonucu ↗</a></div>`;
+    }))); // farklı yılların testleri kıyaslanamadığı için "en iyi" işaretlenmez
+    // paketin resmi donanım listesinden aktif güvenlik sistemleri: bölümlü çubuk + çipler
+    const GK = ["acilFren", "serit", "korNokta", "acc", "kamera"];
+    const gd = ps.map(p => p && p.don ? DON.belgeler[p.don.belge].ozet[p.don.sutun] : null);
+    h += row("Aktif güvenlik", "Seçilen paketin resmi listesi", pad(gd.map((o, i) => { if (!ok[i]) return "";
+      if (!o) return `<span class="sub">Bu paket için resmi donanım listesi yok</span>`;
+      const d = k => o[k] === "o" ? "op" : o[k] ? "var" : "yok", n = GK.filter(k => d(k) === "var").length;
+      return `<div class="gdon"><div class="gdon-ust"><b>${n}/${GK.length}</b><span>standart</span><div class="gseg">${GK.map(k => `<i class="${d(k)}"></i>`).join("")}</div></div>
+        <div class="gcip">${GK.map(k => `<span class="${d(k)}">${d(k) === "var" ? "✓" : d(k) === "op" ? "+" : "–"} ${esc(DON.ana[k])}${d(k) === "op" ? " <em>opsiyonel</em>" : ""}</span>`).join("")}</div></div>`; })),
+      bestOf(gd.map(o => o ? GK.filter(k => o[k] && o[k] !== "o").length : null), 1));
+  }
+  if (ok.some(Boolean)) {
+    // gerçek veri: forum ve kullanıcı yorum sitelerinden derlenen ortak görüşler (seri düzeyinde)
+    const yr = slots.map((s, i) => ok[i] ? YORUM.modeller[s.k] || null : null);
+    h += sec("yorum", "Kullanıcı Yorumları", "Forum ve yorum sitelerindeki sahip görüşlerinin özeti; seri geneline aittir.", "Yorumlar");
+    const Y = fn => pad(slots.map((s, i) => !ok[i] ? "" : yr[i] ? fn(yr[i]) : `<span class="sub">Forum derlemesi henüz yok</span>`));
+    // tek kart: genel izlenim (alıntı), kapsam, övülen/şikâyet edilen listeleri, katlanır kaynaklar
+    h += row("Sahip görüşleri", "Forum ve yorum sitelerinden", Y(y => `<div class="ykart">
+      <div class="yalinti"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 6C5 6 3 8 3 10.5S5 15 7.5 15c.3 0 .6 0 .9-.1C7.8 16.6 6.4 18 4.5 18.5l.5 1.5c3.5-.8 6-3.9 6-8V10.5C11 8 9.9 6 7.5 6zm10 0C15 6 13 8 13 10.5S15 15 17.5 15c.3 0 .6 0 .9-.1-.6 1.7-2 3.1-3.9 3.6l.5 1.5c3.5-.8 6-3.9 6-8V10.5C21 8 19.9 6 17.5 6z"/></svg>
+        <p>${esc(y.ozet)}</p></div>
+      <small class="ykapsam">${esc(y.kapsam)}</small>
+      <div class="martieksi"><div><span class="mbaslik iyi">En çok övülen</span><ul>${y.artilar.map(p => `<li class="iyi">${esc(p)}</li>`).join("")}</ul></div>
+        <div><span class="mbaslik kotu">En çok şikâyet<span class="tk-uzun"> edilen</span></span><ul>${y.eksiler.map(p => `<li class="kotu">${esc(p)}</li>`).join("")}</ul></div></div>
+      <details class="mkay"><summary>Kaynaklar (${y.kaynaklar.length}) · kontrol ${esc(YORUM.kontrolTarihi || "")}</summary><div class="src-col">${y.kaynaklar.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.ad)}</a>`).join("")}</div></details></div>`));
+  }
+  // donanım: yalnız üreticinin resmi Türkiye paket listesi (seviyeye göre tahmini liste gösterilmez)
+  const lv = ps.map(p => p ? p.tier : null);
+  const bel = ps.map(p => p && p.don ? DON.belgeler[p.don.belge] : null);
+  const resmi = bel.some(Boolean);
+  h += sec("donanim", "Paket Donanımı", resmi
+    ? "Üreticinin Türkiye paket listesi. ✓ standart · + opsiyonel (ücretli) · – yok."
+    : "Bu modeller için üreticinin resmi paket listesi henüz eklenmedi.", "Donanım");
+  // 1) paket kartı: paket adı + en dolu rozeti, kaynak, sıfır liste fiyatı, ana donanım doluluk çubuğu
+  const DKEY = Object.keys(DON.ana);
+  const oz = ps.map((p, i) => p && bel[i] ? bel[i].ozet[p.don.sutun] : null);
+  const doluluk = oz.map(o => o ? DKEY.filter(k => o[k] && o[k] !== "o").length : null);
+  h += row("Paket", "Seçilen paket", pad(ps.map((p, i) => { if (!p) return ""; const ed = enDolu(mdl(slots[i]), p, slots[i].yil);
+    const kay = bel[i] ? `${bel[i].modelYili} model · resmi liste` : p.donYok ? `${mdl(slots[i]).y1} model · resmi fiyat listesi` : mdl(slots[i]).tsb ? `${slots[i].yil} Türkiye paketi (TSB)` : p.tier ? `${SEVIYE[p.tier]} seviye` : "";
+    return `<div class="dpaket"><div class="dpaket-ust"><span class="pk${ed ? " endolu" : ""}">${esc(p.ad)}${ed ? " · En dolu" : ""}</span>${p.fiyat ? `<span class="dfiyat">${tl(p.fiyat)}<small> sıfır liste</small></span>` : ""}</div>
+      ${kay ? `<small class="dkay">${kay}</small>` : ""}
+      ${oz[i] ? `<div class="ddol"><b>${doluluk[i]}/${DKEY.length}</b><span>ana donanım standart</span><div class="ddol-c"><i style="width:${Math.round(doluluk[i] / DKEY.length * 100)}%"></i></div></div>`
+        : `<small class="sub">${p.donYok ? "Üretici Türkiye için paket donanım tablosu yayımlamıyor" : "Resmi donanım listesi yok"}</small>`}</div>`; })),
+    resmi ? bestOf(doluluk, 1) : bestOf(lv.map(t => t || null), 1));
+  if (resmi) {
+    // 2) ana donanım: 19 satır yerine 4 grup; her hücrede durum çipleri (✓ standart, + opsiyonel, – yok)
+    const GRUP = [["Güvenlik ve sürüş destek", ["acilFren", "serit", "acc", "korNokta", "kamera", "parkOn"]],
+      ["Konfor", ["otoKlima", "koltukIsitma", "anahtarsiz", "yagmur", "sunroof"]],
+      ["Multimedya", ["ekran", "gosterge", "carplay", "navigasyon", "kablosuzSarj"]],
+      ["Dış görünüm ve aydınlatma", ["ledFar", "jant", "ambiyans"]]];
+    for (const [gad, keys] of GRUP) {
+      const kk = keys.filter(k => k in DON.ana);
+      h += row(gad, `${kk.length} donanım`, pad(ps.map((p, i) => { if (!p) return ""; const o = oz[i];
+        if (!o) return `<span class="sub">${p.donYok ? "Resmi donanım listesi yok" : "Veri yok"}</span>`;
+        return `<div class="gcip">${kk.map(k => { const v = o[k], d = v === "o" ? "op" : v ? "var" : "yok";
+          return `<span class="${d}">${d === "var" ? "✓" : d === "op" ? "+" : "–"} ${esc(DON.ana[k])}${d === "var" && v !== 1 ? ` <em>${esc(v)}</em>` : ""}${d === "op" ? " <em>opsiyonel</em>" : ""}</span>`; }).join("")}</div>`; })),
+        bestOf(oz.map(o => o ? kk.filter(k => o[k] && o[k] !== "o").length : null), 1));
+    }
+    // 3) tüm liste: üreticinin tablosu, katlanır
+    h += row("Tüm donanım listesi", "Üreticinin paket tablosu", pad(ps.map((p, i) => {
+      if (!p) return ""; const b = bel[i]; if (!b) return `<span class="sub">${p.donYok ? "Üretici tablo yayımlamıyor" : "Veri yok"}</span>`;
+      const c = p.don.sutun; let n = 0;
+      const gs = b.gruplar.map(g => { const it = g.ozellikler.filter(o => o.d[c]).map(o => { n++; const v = o.d[c];
+          return `<li>${esc(o.ad)}${typeof v === "string" ? ` <em>${v.startsWith("o") ? "opsiyonel" + (v.length > 2 ? " (" + esc(v.slice(2)) + ")" : "") : esc(v)}</em>` : ""}</li>`; }).join("");
+        return it ? `<h4>${esc(g.ad)}</h4><ul>${it}</ul>` : ""; }).join("");
+      return `<details class="full"><summary>${n} donanımın tamamını göster</summary>${gs}<p class="src">Kaynak: ${esc(b.kaynak)}</p></details>`;
+    })));
+  }
+
+  // satın alma kontrol listesi: üç aşamalı hatırlatma (işaretlenmez); araca özel riskler Kronik Sorunlar bölümünde
+  if (ok.some(Boolean)) {
+    h += sec("kontrol", "Kontrol Listesi", "Satın almadan önce bunları yapmayı unutmayın.", "Kontrol");
+    const g = SEC_NOW && KAPALI.has(SEC_NOW) ? " gizli" : "";
+    let no = 0;
+    // başlık düğmedir: masaüstünde yalnız başlık; mobilde dokununca o adımın maddeleri açılır/kapanır
+    const kart = (a, k) => `<section class="kadim${KADIM_ACIK.has(k) ? " acik" : ""}"><button type="button" class="kadim-bas" data-kadim="${k}" aria-expanded="${KADIM_ACIK.has(k)}"><span class="kadim-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${a.ikon}"/></svg></span>
+      <div><em class="kadim-adim">${k + 1}. adım</em><h3>${a.ad}</h3><small>${a.alt}</small></div><span class="kadim-say">${a.maddeler.length} madde</span>${CHEV}</button>
+      <ol>${a.maddeler.map(([t, d]) => `<li><span class="kno">${++no}</span><div><b>${t}</b><p>${d}</p></div></li>`).join("")}</ol></section>`;
+    h += `<div class="kgenel${g}"><div class="kic"><div class="kadimlar">${KONTROL_ADIM.map(kart).join("")}</div>
+      <div class="yasal-kutu" role="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
+      <div><b>Yasal uyarı</b>${YASAL}</div></div></div></div>`;
+  }
+
+  grid.innerHTML = h;
+  sonra();
+}
+
+// Çizimden sonra: bölüm menüsü, alt araç şeridi, adres (paylaşılabilir durum)
+function sonra() {
+  $("#secnav").innerHTML = `<button data-git="grid">Araçlar</button>` + SECS.map(s => `<button data-git="${s.id}">${esc(s.t)}${s.say ? `<i class="nsay" title="${s.say} kronik sorun">${s.say}</i>` : ""}</button>`).join("");
+  $("#mini").innerHTML = slots.map((s, i) => { if (!done(s)) return ""; const f = fam(s), t = teknikPuan(s);
+    return `<button class="c" data-git="grid" data-sutun="${i}"><span class="n">${i + 1}</span><img src="${esc(fotoOf(f, s.yil, mdl(s)).src)}" alt=""><span><b>${esc(f.model)}</b><small>${s.yil} · ${esc(mdl(s).ad.split(" · ").slice(0, 2).join(" · "))}</small></span>${t && t.genel != null ? `<span class="sc" style="background:${tone(t.genel)}">${t.genel}</span>` : ""}</button>`; }).join("");
+  durumYaz(); kaydirma(); devamEkle();
+}
+// mobilde 5 satırı aşan özet/alıntıların altına "Devamını oku" düğmesi
+function devamEkle() {
+  if (!MOBIL.matches) return;
+  document.querySelectorAll("#grid .mozet, #grid .yalinti p, #grid .issue .acik, #grid .ncap-not").forEach(p => {
+    if (p.scrollHeight <= p.clientHeight + 2) return;
+    (p.closest(".yalinti") || p).insertAdjacentHTML("afterend", `<button class="devam" data-devam>Devamını oku</button>`);
+  });
+  // övülen / şikâyet listeleri: ilk 3 madde, gerisi "+N daha" ile
+  document.querySelectorAll("#grid .martieksi ul").forEach(u => { const n = u.children.length; if (n <= 3) return;
+    u.classList.add("kisa"); u.insertAdjacentHTML("afterend", `<button class="devam" data-liste="${n - 3}">+${n - 3} daha</button>`); });
+}
+// Karşılaştırma adreste saklanır: #SERI~YIL~MODEL~PAKET,… (yenilemede korunur, bağlantı olarak paylaşılır)
+function durumYaz() {
+  const d = slots.map(s => [s.k || "", s.yil ?? "", s.m ?? "", s.p ?? ""].join("~")).join(",");
+  try { history.replaceState(null, "", d ? "#" + encodeURIComponent(d) : location.pathname + location.search); } catch {}
+}
+function durumOku() {
+  try {
+    const d = decodeURIComponent(location.hash.slice(1)); if (!d) return null;
+    const n = x => x === "" || x == null ? null : +x;
+    const l = d.split(",").map(x => { const [k, yil, m, p] = x.split("~"); const f = BYKEY[k]; if (!f) return null;
+      const s = { marka: f.marka, k, yil: n(yil), m: n(m), p: n(p) };
+      const md = s.m != null && f.modeller.find(z => z.id === s.m);
+      if (s.m != null && !md) { s.m = null; s.p = null; } else if (md && s.p != null && !md.paketler[s.p]) s.p = null;
+      return s; }).filter(Boolean);
+    return l.length ? l.slice(0, 3) : null;
+  } catch { return null; }
+}
+// Kaydırınca: etkin bölüm menüde işaretlenir; araç başlıkları ekrandan çıkınca alt şerit görünür
+// Mobil: menü yüksekliğine göre bölüm hizası; tabloda 2 sütun görünür, alt şerit görünen araçları işaretler
+const MOBIL = matchMedia("(max-width: 720px)");
+const ustBosluk = () => MOBIL.matches ? $(".bar2").getBoundingClientRect().height + 20 : 150;
+function sutunaGit(i) {
+  const c = $(".cmp"), w = c.clientWidth / 2;
+  c.scrollTo({ left: Math.min(i * w, c.scrollWidth - c.clientWidth), behavior: "smooth" });
+  const g = $("#grid").getBoundingClientRect().top;
+  if (g > innerHeight * .5) git("grid");
+}
+function gorunenler() {
+  const c = $(".cmp"); if (!c) return;
+  const w = MOBIL.matches ? c.clientWidth / 2 : 0, l = c.scrollLeft;
+  document.querySelectorAll("#mini .c").forEach(b => { const i = +b.dataset.sutun;
+    b.classList.toggle("gor", !w || (i * w >= l - 2 && (i + 1) * w <= l + c.clientWidth + 2)); });
+}
+let sonAkt = "";
+function kaydirma() {
+  const ust = MOBIL.matches ? ustBosluk() + 10 : 160; let akt = "grid";
+  for (const s of SECS) { const el = document.getElementById(s.id); if (el && el.getBoundingClientRect().top < ust) akt = s.id; }
+  // sayfanın sonuna gelindiyse son bölüm etkin
+  if (SECS.length && innerHeight + scrollY >= document.documentElement.scrollHeight - 4) akt = SECS[SECS.length - 1].id;
+  document.querySelectorAll("#secnav button").forEach(b => b.classList.toggle("on", b.dataset.git === akt));
+  // mobilde menü tek satır: etkin bölüm düğmesi görünür alana kaydırılır
+  if (akt !== sonAkt) { sonAkt = akt; const nav = $("#secnav"), b = nav.querySelector("button.on");
+    if (b && MOBIL.matches) nav.scrollTo({ left: b.offsetLeft - nav.offsetLeft - 16, behavior: "smooth" }); }
+  const son = document.querySelector(".hc.last"), mini = $("#mini"), gr = $("#grid").getBoundingClientRect();
+  // mobilde araç şeridi tablo ekrandayken hep görünür (hangi 2 aracın göründüğünü gösterir)
+  const goster = mini.children.length > 0 && (MOBIL.matches ? document.querySelector(".hc.first").getBoundingClientRect().bottom < 60 && gr.bottom > 200 : son && son.getBoundingClientRect().bottom < 60);
+  gorunenler();
+  mini.classList.toggle("on", !!goster); mini.setAttribute("aria-hidden", goster ? "false" : "true");
+}
+addEventListener("scroll", () => requestAnimationFrame(kaydirma), { passive: true });
+document.querySelector(".cmp").addEventListener("scroll", gorunenler, { passive: true });
+// mobil ↔ masaüstü geçişinde yeniden çiz (mobile özel "Devamını oku" düğmeleri ölçüme göre eklenir)
+MOBIL.addEventListener("change", () => { if (FAMS.length) render(); else kaydirma(); });
+function bildir(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(bildir.z); bildir.z = setTimeout(() => t.classList.remove("on"), 1800); }
+function git(id) {
+  const el = document.getElementById(id); if (!el) return;
+  scrollTo({ top: el.getBoundingClientRect().top + scrollY - (MOBIL.matches ? ustBosluk() : id === "grid" ? 140 : 150), behavior: "smooth" });
+}
+
+// Aramadan seri eklenir; model ve paketi kullanıcı seçer
+// BÜTÇEYE GÖRE ÖNERİ: TSB kasko değeri bütçenin %80–100'ü arasında olan paketler; her seriden en yeni model yılı, site puanına göre
+function butceOner() {
+  const b = sayi($("#bTutar").value); if (!b) return;
+  const yk = $("#bYakit").value, vt = $("#bVites").value, y0 = +$("#bYil").value || 0, en = new Map();
+  // hafif ticari ve minibüsler önerilmez (ad, kasa ya da paket adından)
+  const TICARI = /\b(van|panelvan|kamyonet|minib[uü]s|pick-?up|[sş]asi|kombi|cargo|ducato|transit|sprinter|crafter|boxer|jumper|master|movano|daily|doblo cargo|caddy cargo|h-?100|h350|vito|transporter|multivan|caravelle|tourneo custom|proace|amarok|hilux|ranger|navara|l200|d-?max|fullback|x-class)\b/i;
+  for (const f of FAMS) for (const m of f.modeller) m.paketler.forEach((p, pi) => {
+    if (!p.kasko) return; const v = f.versiyonlar.find(x => x.id === p.v); if (!v) return;
+    if (TICARI.test(`${f.model} ${m.ad} ${p.ad} ${v.kasa || ""}`)) return;
+    const t = yakitTuru(v.yakit); if (yk && t !== yk) return;
+    const oto = v.vites && OTOMATIK[v.vites] > 0; if (vt === "oto" && !oto) return; if (vt === "manuel" && (oto || !v.vites)) return;
+    for (const [y, k] of Object.entries(p.kasko)) { const yil = +y; if (yil < y0) continue;
+      const d = Array.isArray(k) ? (k[0] + k[1]) / 2 : k; if (d > b || d < b * .8) continue;
+      const o = en.get(f.key); if (!o || yil > o.yil || (yil === o.yil && d > o.d)) en.set(f.key, { f, m, v, p, pi, yil, d }); }
+  });
+  const l = [...en.values()].map(x => ({ ...x, sp: sitePuan({ marka: x.f.marka, k: x.f.key, yil: x.yil, m: x.m.id, p: x.pi }) }))
+    .sort((a, b) => ((b.sp && b.sp.genel) ?? -1) - ((a.sp && a.sp.genel) ?? -1) || b.yil - a.yil).slice(0, 12);
+  $("#bSonuc").innerHTML = !l.length ? `<p class="sub">Bu ölçütlere uyan paket bulunamadı; bütçeyi ya da model yılını değiştirin.</p>`
+    : `<div class="bkart-l">${l.map(x => `<div class="bkart"><img src="${esc(fotoOf(x.f, x.yil, x.m).src)}" alt="" loading="lazy">
+      <div><b>${esc(x.f.marka)} ${esc(x.f.model)}</b><div class="sub">${x.yil} · ${esc(x.m.ad.split(" · ").slice(0, 2).join(" · "))} · ${esc(x.p.ad)}</div>
+      <div class="bk-alt"><span>~${mn(Math.round(x.d / 1e4) * 1e4)} TL</span>${x.sp ? `<span class="sc" style="background:${tone(x.sp.genel)}">${x.sp.genel}</span>` : ""}
+      <button class="minibtn" data-ekle="${esc(x.f.key)}~${x.yil}~${x.m.id}~${x.pi}">Karşılaştır</button></div></div></div>`).join("")}</div>`;
+}
+function addFam(key) {
+  if (slots.some(s => s.k === key)) return;
+  const s = { marka: BYKEY[key].marka, k: key, yil: null, m: null, p: null };
+  if (slots.length < 3) slots.push(s); else slots[2] = s;
+}
+
+// ilan fiyatı/km ve yıllık km girişleri (yalnızca bu sayfada tutulur, hiçbir yere gönderilmez)
+const sayi = s => +String(s).replace(/\D/g, "") || 0;
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.dataset.ilan !== undefined) { const s = slots[+t.dataset.ilan]; if (!s) return;
+    s.ilan = { ...(s.ilan || {}), [t.dataset.alan]: sayi(t.value) || undefined }; render(); return; }
+  if (t.id === "yillikKm") { YILLIK_KM = Math.min(200000, sayi(t.value)) || 15000; try { localStorage.setItem("kiyas-km", YILLIK_KM); } catch {} render(); }
+});
+document.addEventListener("change", e => {
+  const t = e.target, i = +t.dataset.slot;
+  if (t.dataset.slot === undefined || t.value === "") return;
+  const lvl = t.dataset.lvl, s = slots[i] || {};
+  // bir üst seviye değişince alttakiler sıfırlanır; tek paketli modelde paket kendiliğinden seçilir
+  if (lvl === "marka") slots[i] = { marka: t.value, k: null, yil: null, m: null, p: null };
+  else if (lvl === "seri") slots[i] = { ...s, k: t.value, yil: null, m: null, p: null };
+  else if (lvl === "yil") {
+    // aynı model o yıl da üretiliyorsa seçim korunur, değilse model ve paket yeniden seçilir
+    const yil = +t.value, m = mdl(s), kalir = m && yildaki(BYKEY[s.k], yil).includes(m);
+    const pk = kalir && s.p != null && yilPaket(m, yil).some(([j]) => j === s.p) ? s.p : null;
+    slots[i] = kalir ? { ...s, yil, p: pk } : { ...s, yil, m: null, p: null };
+  } else if (lvl === "model") {
+    const m = BYKEY[s.k].modeller.find(x => x.id === +t.value), vis = yilPaket(m, s.yil);
+    slots[i] = { ...s, m: m.id, p: vis.length === 1 ? vis[0][0] : null };
+  } else if (lvl === "paket") slots[i] = { ...s, p: +t.value };
+  if (done(slots[i])) SECIM_ACIK.delete(i); // seçim tamamlanınca mobilde kutular kapanır
+  render();
+});
+document.addEventListener("click", e => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.rm !== undefined) { slots.splice(+t.dataset.rm, 1); SECIM_ACIK.clear(); render(); }
+  if (t.dataset.liste) t.textContent = t.previousElementSibling.classList.toggle("kisa") ? `+${t.dataset.liste} daha` : "Daha az göster";
+  if (t.dataset.devam !== undefined) { const o = t.previousElementSibling, p = o.matches(".yalinti") ? o.querySelector("p") : o;
+    // kronik açıklamasının sınıfı zaten "acik" olduğundan orada ayrı sınıf kullanılır
+    const cls = p.matches(".issue p") ? "acik-tam" : "acik";
+    t.textContent = p.classList.toggle(cls) ? "Daha az göster" : "Devamını oku"; }
+  if (t.dataset.kadim !== undefined && MOBIL.matches) {
+    const k = +t.dataset.kadim, ac = !KADIM_ACIK.has(k); ac ? KADIM_ACIK.add(k) : KADIM_ACIK.delete(k);
+    t.setAttribute("aria-expanded", ac); t.parentElement.classList.toggle("acik", ac);
+  }
+  if (t.dataset.secim !== undefined) { // render yok: yalnız bu sütunun kutuları açılır/kapanır
+    const i = +t.dataset.secim, ac = !SECIM_ACIK.has(i); ac ? SECIM_ACIK.add(i) : SECIM_ACIK.delete(i);
+    t.setAttribute("aria-expanded", ac); t.nextElementSibling.classList.toggle("acik", ac);
+  }
+  if (t.dataset.sutun !== undefined && MOBIL.matches) sutunaGit(+t.dataset.sutun);
+  else if (t.dataset.git) git(t.dataset.git);
+  if (t.dataset.kapat) { // bölümü aç/kapat (tercih tarayıcıda hatırlanır)
+    const id = t.dataset.kapat; KAPALI.has(id) ? KAPALI.delete(id) : KAPALI.add(id); sakla("kiyas-kapali", [...KAPALI]); render();
+  }
+  if (t.id === "hepsi") {
+    if (SECS.every(s => KAPALI.has(s.id))) KAPALI.clear(); else SECS.forEach(s => KAPALI.add(s.id));
+    sakla("kiyas-kapali", [...KAPALI]); render();
+  }
+  if (t.id === "paylas") {
+    const kopya = navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject();
+    kopya.then(() => bildir("Karşılaştırma bağlantısı kopyalandı"), () => bildir("Adres çubuğundaki bağlantıyı kopyalayın"));
+  }
+  if (t.id === "tema") {
+    const koyu = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme = koyu ? "light" : "dark"; sakla("kiyas-tema", document.documentElement.dataset.theme);
+  }
+  if (t.dataset.ekle) { // bütçe önerisinden: seçimi tam araç olarak ekle
+    const [k, yil, m, p] = t.dataset.ekle.split("~"); const s = { marka: BYKEY[k].marka, k, yil: +yil, m: +m, p: +p };
+    const i = slots.findIndex(x => x.k === k); if (i >= 0) slots[i] = s; else if (slots.length < 3) slots.push(s); else slots[2] = s;
+    render(); git("grid"); bildir(`${BYKEY[k].marka} ${BYKEY[k].model} karşılaştırmaya eklendi`); return;
+  }
+  if (t.dataset.add) {
+    addFam(t.dataset.add);
+    $("#q").value = ""; $("#sugg").hidden = true; render(); git("grid");
+  }
+});
+$("#bYil").innerHTML = `<option value="">Hepsi</option>` + Array.from({ length: 15 }, (_, i) => 2026 - i).map(y => `<option value="${y}">${y} ve sonrası</option>`).join("");
+// mobilde bütçe formu başlığa dokununca açılır (masaüstünde hep açık; düğme yalnız görsel olarak başlık)
+$("#butceAc").addEventListener("click", e => { if (!MOBIL.matches) return;
+  const b = $("#butce"), ac = b.classList.toggle("acik"); e.currentTarget.setAttribute("aria-expanded", ac); });
+$("#butceForm").addEventListener("submit", e => { e.preventDefault(); if (FAMS.length) butceOner(); });
+$("#bTutar").addEventListener("change", e => { const n = sayi(e.target.value); if (n) e.target.value = n.toLocaleString("tr-TR"); });
+$("#q").addEventListener("input", e => {
+  const q = e.target.value.trim().toLocaleLowerCase("tr-TR"), box = $("#sugg");
+  if (!q) { box.hidden = true; return; }
+  const m = FAMS.filter(f => `${f.marka} ${f.model}`.toLocaleLowerCase("tr-TR").includes(q)).slice(0, 12);
+  box.innerHTML = m.length ? m.map(f => `<button data-add="${esc(f.key)}"><img src="${esc(f.foto.src)}" alt="" loading="lazy">${esc(f.marka)} ${esc(f.model)} <small>${f.modeller.length} model</small></button>`).join("")
+    : `<div style="padding:9px 14px;color:var(--muted)">Eşleşen model yok.</div>`;
+  box.hidden = false;
+});
+document.addEventListener("click", e => { if (!e.target.closest(".search")) $("#sugg").hidden = true; });
+
+// tema ve "sadece farklar" tercihleri tarayıcıda hatırlanır
+{ const t = oku("kiyas-tema", null); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; }
+$("#fark").checked = !!oku("kiyas-fark", false);
+$("#grid").classList.toggle("fark", $("#fark").checked);
+$("#fark").addEventListener("change", e => { $("#grid").classList.toggle("fark", e.target.checked); sakla("kiyas-fark", e.target.checked); kaydirma(); });
+$("#grid").innerHTML = `<div class="lab head-lab">Katalog yükleniyor…</div>`;
+fetch("katalog.json").then(r => r.json()).then(kat => {
+  FAMS = kat.aileler; BYKEY = Object.fromEntries(FAMS.map(f => [f.key, f])); DON = kat.donanim || { ana: {}, belgeler: [] }; KASKO = kat.kasko || null; KRONIK = kat.kronik || []; MOTOR = kat.motorlar || []; YORUM = kat.yorumlar || { modeller: {} }; GUVEN = kat.guvenlik || { testler: [], testYok: [] }; TUV = kat.guvenilirlik || null; GARANTI = kat.garanti || null;
+  dagilimKur();
+  // açılış: adresteki karşılaştırma (paylaşılan bağlantı / yenileme), yoksa örnek kıyas Corolla · i20 · Egea
+  slots = durumOku() || ["TOYOTA|COROLLA", "HYUNDAI|I20", "FIAT|EGEA"].filter(k => BYKEY[k]).map(presetSlot);
+  render();
+}).catch(() => { $("#grid").innerHTML = `<div class="lab head-lab">Katalog yüklenemedi.</div>`; });
+
+// PWA (deneme): service worker çevrimdışı önbellek sağlar; tarayıcı kurulumu önerince "Uygulamayı yükle" düğmesi görünür
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+{ let istem = null; const b = $("#yukle");
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); istem = e; b.hidden = false; });
+  b.addEventListener("click", async () => { if (!istem) return; istem.prompt(); const { outcome } = await istem.userChoice; istem = null; b.hidden = true;
+    if (outcome === "accepted") bildir("KıyasOto yüklendi"); });
+  addEventListener("appinstalled", () => { b.hidden = true; istem = null; }); }
+</script>
+</body></html>
