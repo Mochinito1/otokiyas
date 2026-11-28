@@ -602,6 +602,7 @@ body { background:
 .secim-ac { display: none }
 .devam { display: none }
 .mgrup { display: none }
+.ilk-ipucu { display: block; font-size: 12.5px; font-weight: 600; line-height: 1.45; text-transform: none; letter-spacing: 0; color: var(--muted); align-self: center }
 @media (max-width: 720px) {
   /* teknik ve site puanı: halkanın yanında kesik not yerine kısa etiket; alt puan kutusu sıkı */
   .pkart { gap: 8px } .pkart-ust { gap: 10px }
@@ -719,6 +720,13 @@ body { background:
   .devam { display: inline-flex; justify-self: start; align-self: start; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer }
   .ilan { grid-template-columns: minmax(0, 1fr) }
   .tdl { font-size: 12px; gap: 5px 8px }
+  /* araç başlığı: motor satırı 2 satıra sarılır, en çok 2 etiket (paket, model yılı; yakıt motor satırında var) → sütunlar eşit yükseklikte */
+  .hc h3 { font-size: 19px; line-height: 1.15 }
+  .hc .var { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12px; line-height: 1.35 }
+  .hc .meta { margin-top: 6px; gap: 4px } .hc .meta span { font-size: 10.5px; padding: 2px 7px }
+  .hc .meta span:nth-child(n+3) { display: none }
+  .hc .meta .pk { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .photo .rm { width: 26px; height: 26px; top: 6px; right: 6px; font-size: 15px }
   /* araç başlığı: puanlar yan yana küçük kutu; seçim kutuları "Aracı değiştir" ile açılır */
   .skor2 { grid-template-columns: 1fr 1fr; gap: 6px }
   .skor { flex-direction: column; gap: 5px; padding: 14px 4px 9px; text-align: center }
@@ -1163,7 +1171,7 @@ function render() {
     (s, i) => fs[i] ? photo(fs[i], i, s.yil, mdl(s)).replace("</figure>", credit(fs[i], s.yil, mdl(s)) + "</figure>") : `<figure class="photo"><div class="ph-img">${s.marka ? esc(s.marka) : "Araç seç"}</div><button class="rm" data-rm="${i}" aria-label="Sütunu kaldır" title="Kaldır">×</button></figure>`,
     (s, i) => {
       const f = fs[i], v = vs[i], p = ps[i];
-      if (!ok[i]) return `<div class="bm" lang="en">${esc(s.marka || "")}&nbsp;</div><h3>${f ? esc(f.model) : "Yeni araç"}</h3>
+      if (!ok[i]) return `<div class="bm" lang="en">${esc(s.marka || "")}&nbsp;</div><h3>${f ? esc(f.model) : `${i + 1}. araç`}</h3>
         <div class="var">${!f ? "Marka ve seri seçin" : !s.yil ? "Model yılını seçin" : s.m == null ? "Model seçin" : "Paket seçin"}</div><div class="meta">${s.yil ? `<span>${s.yil} model</span>` : ""}<span class="pk">Seçim bekleniyor</span></div>`;
       return `<div class="bm" lang="en">${esc(f.marka)}</div><h3>${esc(f.model)}</h3>
         <div class="var" title="${esc(v.ad)}">${esc(mdl(s).ad)}</div>
@@ -1172,7 +1180,7 @@ function render() {
     (s, i) => { // teknik ve site puanı yan yana iki küçük kutu
       if (!ok[i]) return `<div class="skor2"><div class="skor none"><small><b>—</b>Seçim tamamlanınca görünür</small></div></div>`;
       const kutu = (v, ad, alt, en) => v == null ? `<div class="skor none"><small><b>${ad} yok</b>${alt}</small></div>`
-        : `<div class="skor"><div class="ring k" style="--p:${v};--c:${tone(v)}"><span>${v}</span></div><small><b>${ad}</b>${alt}</small>${en ? '<span class="winner">En iyi</span>' : ""}</div>`;
+        : `<div class="skor"><div class="ring k" style="--p:${v};--c:${tone(v)}"><span>${v}</span></div><small><b>${ad.replace(/ (puanı?)$/, '<span class="tk-uzun"> $1</span>')}</b>${alt}</small>${en ? '<span class="winner">En iyi</span>' : ""}</div>`;
       const t = tp[i], st = sp[i];
       return `<div class="skor2">${kutu(t && t.genel != null ? t.genel : null, "Teknik puan", t && t.genel != null ? (t.adet === 3 ? "Perf., konfor, donanım" : "Donanım verisi yok") : "Teknik veri yetersiz", ov[i] === top && ov.filter(x => x != null).length > 1)}${kutu(st ? sv[i] : null, "Site puanı", st ? (st.adet === 2 ? "Değer, sorunlar" : st.scores.pia != null ? "Yalnız değer koruma" : "Yalnız sorunlar") : "Kasko ve motor verisi yok", !!st && sv[i] === stop && sv.filter(x => x != null).length > 1)}</div>`; },
     // seçim: masaüstünde hep açık; mobilde seçimi tamamlanmış araçta "Aracı değiştir" düğmesinin arkasında
@@ -1181,7 +1189,8 @@ function render() {
       <span>Değiştir</span>${CHEV}</button><div class="secim${SECIM_ACIK.has(i) ? " acik" : ""}">${picker(s, i)}</div>`];
   HEAD.forEach((fn, r) => {
     const pos = r === 0 ? " first" : r === HEAD.length - 1 ? " last" : "";
-    h += `<div class="lab hl${pos}"></div>`;
+    // hiç araç seçilmemişse sol sütunda kısa yönlendirme (ilk ziyaret)
+    h += `<div class="lab hl${pos}">${r === 0 && !ok.some(Boolean) ? `<span class="ilk-ipucu">Karşılaştırmak istediğiniz araçları seçin: marka, seri, model yılı, model ve paket. Üstteki aramayı da kullanabilirsiniz.</span>` : ""}</div>`;
     slots.forEach((s, i) => { h += `<div class="cell hc${pos}${ok[i] ? "" : " wait"}">${fn(s, i)}</div>`; });
     if (r === 0 && n < 3) h += `<div class="cell hc first last addcell" style="grid-row: span ${HEAD.length}"><div class="empty"><div class="plus">+</div><div>Araç ekle</div>${picker(null, n)}</div></div>`;
   });
@@ -1512,13 +1521,15 @@ function devamEkle() {
     u.classList.add("kisa"); u.insertAdjacentHTML("afterend", `<button class="devam" data-liste="${n - 3}">+${n - 3} daha</button>`); });
 }
 // Karşılaştırma adreste saklanır: #SERI~YIL~MODEL~PAKET,… (yenilemede korunur, bağlantı olarak paylaşılır)
+// Boş sütunlar (seri seçilmemiş) adrese yazılmaz. Son karşılaştırma yalnız bu tarayıcıda saklanır: geri gelen ziyaretçi kaldığı yerden devam eder.
 function durumYaz() {
-  const d = slots.map(s => [s.k || "", s.yil ?? "", s.m ?? "", s.p ?? ""].join("~")).join(",");
+  const d = slots.filter(s => s.k).map(s => [s.k, s.yil ?? "", s.m ?? "", s.p ?? ""].join("~")).join(",");
   try { history.replaceState(null, "", d ? "#" + encodeURIComponent(d) : location.pathname + location.search); } catch {}
+  sakla("kiyas-son", d);
 }
-function durumOku() {
+function durumOku(kaynak = location.hash.slice(1)) {
   try {
-    const d = decodeURIComponent(location.hash.slice(1)); if (!d) return null;
+    const d = decodeURIComponent(kaynak || ""); if (!d) return null;
     const n = x => x === "" || x == null ? null : +x;
     const l = d.split(",").map(x => { const [k, yil, m, p] = x.split("~"); const f = BYKEY[k]; if (!f) return null;
       const s = { marka: f.marka, k, yil: n(yil), m: n(m), p: n(p) };
@@ -1594,10 +1605,15 @@ function butceOner() {
       <div class="bk-alt"><span>~${mn(Math.round(x.d / 1e4) * 1e4)} TL</span>${x.sp ? `<span class="sc" style="background:${tone(x.sp.genel)}">${x.sp.genel}</span>` : ""}
       <button class="minibtn" data-ekle="${esc(x.f.key)}~${x.yil}~${x.m.id}~${x.pi}">Karşılaştır</button></div></div></div>`).join("")}</div>`;
 }
+// yeni araç önce boş sütuna yerleşir; boş yoksa sona eklenir (en çok 3, doluysa üçüncünün yerine)
+const bosSlot = () => ({ marka: null, k: null, yil: null, m: null, p: null });
+function yerlestir(s) {
+  const b = slots.findIndex(x => !x.k);
+  if (b >= 0) slots[b] = s; else if (slots.length < 3) slots.push(s); else slots[2] = s;
+}
 function addFam(key) {
   if (slots.some(s => s.k === key)) return;
-  const s = { marka: BYKEY[key].marka, k: key, yil: null, m: null, p: null };
-  if (slots.length < 3) slots.push(s); else slots[2] = s;
+  yerlestir({ marka: BYKEY[key].marka, k: key, yil: null, m: null, p: null });
 }
 
 // ilan fiyatı/km ve yıllık km girişleri (yalnızca bu sayfada tutulur, hiçbir yere gönderilmez)
@@ -1662,7 +1678,7 @@ document.addEventListener("click", e => {
   }
   if (t.dataset.ekle) { // bütçe önerisinden: seçimi tam araç olarak ekle
     const [k, yil, m, p] = t.dataset.ekle.split("~"); const s = { marka: BYKEY[k].marka, k, yil: +yil, m: +m, p: +p };
-    const i = slots.findIndex(x => x.k === k); if (i >= 0) slots[i] = s; else if (slots.length < 3) slots.push(s); else slots[2] = s;
+    const i = slots.findIndex(x => x.k === k); if (i >= 0) slots[i] = s; else yerlestir(s);
     render(); git("grid"); bildir(`${BYKEY[k].marka} ${BYKEY[k].model} karşılaştırmaya eklendi`); return;
   }
   if (t.dataset.add) {
@@ -1695,8 +1711,9 @@ $("#grid").innerHTML = `<div class="lab head-lab">Katalog yükleniyor…</div>`;
 fetch("katalog.json").then(r => r.json()).then(kat => {
   FAMS = kat.aileler; BYKEY = Object.fromEntries(FAMS.map(f => [f.key, f])); DON = kat.donanim || { ana: {}, belgeler: [] }; KASKO = kat.kasko || null; KRONIK = kat.kronik || []; MOTOR = kat.motorlar || []; YORUM = kat.yorumlar || { modeller: {} }; GUVEN = kat.guvenlik || { testler: [], testYok: [] }; TUV = kat.guvenilirlik || null; GARANTI = kat.garanti || null;
   dagilimKur();
-  // açılış: adresteki karşılaştırma (paylaşılan bağlantı / yenileme), yoksa örnek kıyas Corolla · i20 · Egea
-  slots = durumOku() || ["TOYOTA|COROLLA", "HYUNDAI|I20", "FIAT|EGEA"].filter(k => BYKEY[k]).map(presetSlot);
+  // açılış: adresteki karşılaştırma (paylaşılan bağlantı / yenileme), yoksa bu tarayıcıdaki son karşılaştırma;
+  // ilk kez gelen ziyaretçi hazır araç görmez: iki boş seçim sütunu + "Araç ekle"
+  slots = durumOku() || durumOku(oku("kiyas-son", "")) || [bosSlot(), bosSlot()];
   render();
 }).catch(() => { $("#grid").innerHTML = `<div class="lab head-lab">Katalog yüklenemedi.</div>`; });
 
