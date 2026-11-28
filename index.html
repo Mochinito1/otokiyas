@@ -426,7 +426,12 @@ details.how b { color: var(--ink) }
 body { background:
   radial-gradient(1200px 520px at 12% -120px, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
   radial-gradient(900px 480px at 100% -80px, color-mix(in srgb, #6D5DFC 12%, transparent), transparent 70%), var(--bg); background-attachment: fixed }
-.top { border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent) }
+/* üst çubuk sayfanın tam genişliğinde: arka plan ve alt çizgi ekran kenarına kadar uzanır, içerik kutusuyla hizalı kalır */
+html { overflow-x: clip }
+.top { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; isolation: isolate; padding: 16px 0 }
+.top::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw); pointer-events: none;
+  background: color-mix(in srgb, var(--bg) 62%, transparent); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 80%, transparent) }
 .iconbtn { flex: none; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); cursor: pointer;
   display: grid; place-items: center; color: var(--muted); transition: border-color .15s, color .15s }
 .iconbtn:hover { border-color: var(--accent); color: var(--accent) }
@@ -741,7 +746,8 @@ body { background:
   .secim { display: none } .secim.acik { display: block; margin-top: 8px }
   .pick { gap: 7px } .step > span { font-size: 9.5px; letter-spacing: .06em }
   .pick select { padding: 9px 26px 9px 9px; font-size: 13px; background-position: right 8px center }
-  .top { position: static; padding: 10px 0 8px; gap: 10px }
+  .top { position: relative; padding: 12px 0 10px; gap: 10px }
+  .top::before { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 0 }
   .bar2 { top: 0; flex-wrap: nowrap; padding: 5px; gap: 4px; border-radius: 0 0 14px 14px; box-shadow: 0 6px 16px rgb(0 0 0 / .18) }
   .secnav { display: flex; flex: 1 1 auto; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; justify-content: flex-start; gap: 2px;
     -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent) }
@@ -1155,9 +1161,17 @@ function sec(id, t, p, kisa) {
 
 function render() {
   const grid = $("#grid");
-  const n = slots.length;
-  grid.style.setProperty("--n", n + (n < 3 ? 1 : 0));
-  const pad = arr => n < 3 ? [...arr, ""] : arr;
+  // mobilde ekrana iki sütun sığar: en çok 2 araç (fazlası önce boş sütundan, yoksa sondan çıkarılır)
+  if (slots.length > ENCOK()) {
+    const cik = [];
+    while (slots.length > ENCOK()) { const b = slots.findIndex(x => !x.k); cik.push(...slots.splice(b >= 0 ? b : slots.length - 1, 1)); }
+    SECIM_ACIK.clear(); durumYaz();
+    const ad = cik.filter(x => x.k).map(x => BYKEY[x.k].marka + " " + BYKEY[x.k].model);
+    if (ad.length) setTimeout(() => bildir(`Mobilde 2 araç karşılaştırılır · ${ad.join(", ")} çıkarıldı`), 300);
+  }
+  const n = slots.length, ek = n < ENCOK();
+  grid.style.setProperty("--n", n + (ek ? 1 : 0));
+  const pad = arr => ek ? [...arr, ""] : arr;
   const ok = slots.map(done), vs = slots.map(ver), fs = slots.map(fam), ps = slots.map(pkg);
   const tp = slots.map(s => done(s) ? teknikPuan(s) : null);
   const ov = tp.map(t => t ? t.genel : null), top = Math.max(...ov.filter(v => v != null));
@@ -1192,7 +1206,7 @@ function render() {
     // hiç araç seçilmemişse sol sütunda kısa yönlendirme (ilk ziyaret)
     h += `<div class="lab hl${pos}">${r === 0 && !ok.some(Boolean) ? `<span class="ilk-ipucu">Karşılaştırmak istediğiniz araçları seçin: marka, seri, model yılı, model ve paket. Üstteki aramayı da kullanabilirsiniz.</span>` : ""}</div>`;
     slots.forEach((s, i) => { h += `<div class="cell hc${pos}${ok[i] ? "" : " wait"}">${fn(s, i)}</div>`; });
-    if (r === 0 && n < 3) h += `<div class="cell hc first last addcell" style="grid-row: span ${HEAD.length}"><div class="empty"><div class="plus">+</div><div>Araç ekle</div>${picker(null, n)}</div></div>`;
+    if (r === 0 && ek) h += `<div class="cell hc first last addcell" style="grid-row: span ${HEAD.length}"><div class="empty"><div class="plus">+</div><div>Araç ekle</div>${picker(null, n)}</div></div>`;
   });
 
   if (!ok.some(Boolean)) { grid.innerHTML = h; sonra(); return; }
@@ -1605,11 +1619,12 @@ function butceOner() {
       <div class="bk-alt"><span>~${mn(Math.round(x.d / 1e4) * 1e4)} TL</span>${x.sp ? `<span class="sc" style="background:${tone(x.sp.genel)}">${x.sp.genel}</span>` : ""}
       <button class="minibtn" data-ekle="${esc(x.f.key)}~${x.yil}~${x.m.id}~${x.pi}">Karşılaştır</button></div></div></div>`).join("")}</div>`;
 }
-// yeni araç önce boş sütuna yerleşir; boş yoksa sona eklenir (en çok 3, doluysa üçüncünün yerine)
+// yeni araç önce boş sütuna yerleşir; boş yoksa sona eklenir (en çok 3, mobilde 2; doluysa sonuncunun yerine)
+const ENCOK = () => MOBIL.matches ? 2 : 3;
 const bosSlot = () => ({ marka: null, k: null, yil: null, m: null, p: null });
 function yerlestir(s) {
   const b = slots.findIndex(x => !x.k);
-  if (b >= 0) slots[b] = s; else if (slots.length < 3) slots.push(s); else slots[2] = s;
+  if (b >= 0) slots[b] = s; else if (slots.length < ENCOK()) slots.push(s); else slots[ENCOK() - 1] = s;
 }
 function addFam(key) {
   if (slots.some(s => s.k === key)) return;
