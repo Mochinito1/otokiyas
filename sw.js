@@ -1,10 +1,11 @@
 // KıyasOto service worker (deneme sürümü)
 // - Sayfa ve katalog: önce ağ, ağ yoksa son kaydedilen kopya (veri güncel kalsın, çevrimdışı da açılsın)
 // - Fotoğraflar, ikonlar ve yazı tipleri: önce önbellek (bir kez görülen fotoğraf çevrimdışı da görünür)
+// - Ön yüz dosyaları (assets/: React + antd derlemesi, adları içerik özetli): önce önbellek; kurulumda sayfanın kullandıkları önceden alınır
 // Yollar service worker'ın bulunduğu klasöre göredir: kökte (localhost) de GitHub Pages alt klasöründe de çalışır.
 // SURUM değişince eski önbellekler silinir.
-const SURUM = "kiyasoto-v3";
-const KABUK = SURUM + "-kabuk", FOTO = SURUM + "-foto", FONT = SURUM + "-font";
+const SURUM = "kiyasoto-v4";
+const KABUK = SURUM + "-kabuk", FOTO = SURUM + "-foto", FONT = SURUM + "-font", ONYUZ = SURUM + "-onyuz";
 const KOK = new URL("./", self.location).pathname; // ör. "/" ya da "/kiyasoto/"
 const yol = p => KOK + p;
 const KABUK_DOSYA = ["", "pwa/manifest.webmanifest", "pwa/ikon-192.png", "pwa/ikon-512.png", "pwa/ikon.svg"].map(yol);
@@ -12,8 +13,20 @@ const FOTO_SINIR = 400; // telefonda yer kaplamasın: en eski fotoğraflar silin
 
 self.addEventListener("install", e => {
   // katalog da ilk ziyarette kaydedilir (sayfa onu service worker devreye girmeden yüklüyor); başarısız olsa kurulum yine tamamlanır
-  e.waitUntil(caches.open(KABUK).then(c => c.addAll(KABUK_DOSYA).then(() => c.add(yol("katalog.json")).catch(() => {}))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(KABUK).then(c => c.addAll(KABUK_DOSYA)
+    .then(() => onyuzOnbellek(c))
+    .then(() => c.add(yol("katalog.json")).catch(() => {}))).then(() => self.skipWaiting()));
 });
+
+// sayfanın bağladığı derlenmiş dosyalar (assets/…js, …css) kurulumda önbelleğe alınır: ilk ziyaretten sonra çevrimdışı da açılsın
+async function onyuzOnbellek(c) {
+  try {
+    const r = await c.match(yol(""));
+    const html = r ? await r.text() : "";
+    const l = [...new Set([...html.matchAll(/(?:src|href)="(?:\.\/)?(assets\/[^"]+)"/g)].map(m => yol(m[1])))];
+    if (l.length) await caches.open(ONYUZ).then(o => o.addAll(l));
+  } catch {}
+}
 
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys()
@@ -60,6 +73,7 @@ self.addEventListener("fetch", e => {
     if (p === "katalog.json") return e.respondWith(onceAg(req, yol("katalog.json"), 15000));
     if (p.startsWith("foto/")) return e.respondWith(onceOnbellek(req, FOTO, FOTO_SINIR));
     if (p.startsWith("pwa/")) return e.respondWith(onceOnbellek(req, KABUK));
+    if (p.startsWith("assets/")) return e.respondWith(onceOnbellek(req, ONYUZ, 40));
     return;
   }
   if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
