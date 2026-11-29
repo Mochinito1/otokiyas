@@ -4,7 +4,7 @@
 // - Ön yüz dosyaları (assets/: React + antd derlemesi, adları içerik özetli): önce önbellek; kurulumda sayfanın kullandıkları önceden alınır
 // Yollar service worker'ın bulunduğu klasöre göredir: kökte (localhost) de GitHub Pages alt klasöründe de çalışır.
 // SURUM değişince eski önbellekler silinir.
-const SURUM = "kiyasoto-v5";
+const SURUM = "kiyasoto-v6";
 const KABUK = SURUM + "-kabuk", FOTO = SURUM + "-foto", FONT = SURUM + "-font", ONYUZ = SURUM + "-onyuz";
 const KOK = new URL("./", self.location).pathname; // ör. "/" ya da "/kiyasoto/"
 const yol = p => KOK + p;
