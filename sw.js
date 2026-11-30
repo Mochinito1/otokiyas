@@ -4,7 +4,9 @@
 // - Ön yüz dosyaları (assets/: React + antd derlemesi, adları içerik özetli): önce önbellek; kurulumda sayfanın kullandıkları önceden alınır
 // Yollar service worker'ın bulunduğu klasöre göredir: kökte (localhost) de GitHub Pages alt klasöründe de çalışır.
 // SURUM değişince eski önbellekler silinir.
-const SURUM = "kiyasoto-v8";
+const SURUM = "kiyasoto-v9";
+// katalog sürümden bağımsız önbellekte: sayfa (Uygulama.jsx katalogGetir) indirdiği kopyayı buraya kendisi yazar
+const KATALOG = "kiyasoto-katalog";
 const KABUK = SURUM + "-kabuk", FOTO = SURUM + "-foto", FONT = SURUM + "-font", ONYUZ = SURUM + "-onyuz";
 const KOK = new URL("./", self.location).pathname; // ör. "/" ya da "/kiyasoto/"
 const yol = p => KOK + p;
@@ -12,10 +14,10 @@ const KABUK_DOSYA = ["", "pwa/manifest.webmanifest", "pwa/ikon-192.png", "pwa/ik
 const FOTO_SINIR = 400; // telefonda yer kaplamasın: en eski fotoğraflar silinir
 
 self.addEventListener("install", e => {
-  // katalog da ilk ziyarette kaydedilir (sayfa onu service worker devreye girmeden yüklüyor); başarısız olsa kurulum yine tamamlanır
+  // S11: katalog kurulumda çekilmez (eskiden c.add() ilk ziyarette 12 MB'ı ağdan ikinci kez indiriyordu);
+  // ilk ziyaretteki kopyayı sayfa KATALOG önbelleğine kendisi yazar, sonraki istekler aşağıdaki "önce ağ" ile güncellenir
   e.waitUntil(caches.open(KABUK).then(c => c.addAll(KABUK_DOSYA)
-    .then(() => onyuzOnbellek(c))
-    .then(() => c.add(yol("katalog.json")).catch(() => {}))).then(() => self.skipWaiting()));
+    .then(() => onyuzOnbellek(c))).then(() => self.skipWaiting()));
 });
 
 // sayfanın bağladığı derlenmiş dosyalar (assets/…js, …css) kurulumda önbelleğe alınır: ilk ziyaretten sonra çevrimdışı da açılsın
@@ -30,13 +32,13 @@ async function onyuzOnbellek(c) {
 
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys()
-    .then(l => Promise.all(l.filter(k => k.startsWith("kiyasoto-") && !k.startsWith(SURUM)).map(k => caches.delete(k))))
+    .then(l => Promise.all(l.filter(k => k.startsWith("kiyasoto-") && !k.startsWith(SURUM) && k !== KATALOG).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
 // önce ağ (zaman aşımıyla), olmazsa önbellek
-async function onceAg(req, anahtar, sure = 6000) {
-  const c = await caches.open(KABUK);
+async function onceAg(req, anahtar, sure = 6000, ad = KABUK) {
+  const c = await caches.open(ad);
   try {
     const r = await Promise.race([fetch(req), new Promise((_, red) => setTimeout(() => red(new Error("zaman aşımı")), sure))]);
     if (r.ok) c.put(anahtar, r.clone());
@@ -70,7 +72,7 @@ self.addEventListener("fetch", e => {
     const p = url.pathname.slice(KOK.length); // köke göre yol
     // sayfa: adres çubuğundaki #karşılaştırma korunur, sorgu (?kaynak=pwa) önbellekte tek kopya
     if (req.mode === "navigate") return e.respondWith(onceAg(req, yol("")));
-    if (p === "katalog.json") return e.respondWith(onceAg(req, yol("katalog.json"), 15000));
+    if (p === "katalog.json") return e.respondWith(onceAg(req, yol("katalog.json"), 15000, KATALOG));
     if (p.startsWith("foto/")) return e.respondWith(onceOnbellek(req, FOTO, FOTO_SINIR));
     if (p.startsWith("pwa/")) return e.respondWith(onceOnbellek(req, KABUK));
     if (p.startsWith("assets/")) return e.respondWith(onceOnbellek(req, ONYUZ, 40));
