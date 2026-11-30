@@ -4,20 +4,23 @@
 // - Ön yüz dosyaları (assets/: React + antd derlemesi, adları içerik özetli): önce önbellek; kurulumda sayfanın kullandıkları önceden alınır
 // Yollar service worker'ın bulunduğu klasöre göredir: kökte (localhost) de GitHub Pages alt klasöründe de çalışır.
 // SURUM değişince eski önbellekler silinir.
-const SURUM = "kiyasoto-v9";
-// katalog sürümden bağımsız önbellekte: sayfa (Uygulama.jsx katalogGetir) indirdiği kopyayı buraya kendisi yazar
+const SURUM = "kiyasoto-v10";
+// katalog parçaları (S15b: katalog-ozet, ortak, butce, seri/*) sürümden bağımsız önbellekte: önce ağ, çevrimdışı son kopya
 const KATALOG = "kiyasoto-katalog";
+const katalogParcasi = p => p === "katalog-ozet.json" || p === "ortak.json" || p === "butce.json" || /^seri\/[a-z0-9-]+\.json$/.test(p);
 const KABUK = SURUM + "-kabuk", FOTO = SURUM + "-foto", FONT = SURUM + "-font", ONYUZ = SURUM + "-onyuz";
 const KOK = new URL("./", self.location).pathname; // ör. "/" ya da "/kiyasoto/"
 const yol = p => KOK + p;
+const KATALOG_ON = ["katalog-ozet.json"].map(yol); // kurulumda alınır (küçük); ortak, seriler ve bütçe kullanıldıkça
 const KABUK_DOSYA = ["", "pwa/manifest.webmanifest", "pwa/ikon-192.png", "pwa/ikon-512.png", "pwa/ikon.svg"].map(yol);
 const FOTO_SINIR = 400; // telefonda yer kaplamasın: en eski fotoğraflar silinir
 
 self.addEventListener("install", e => {
-  // S11: katalog kurulumda çekilmez (eskiden c.add() ilk ziyarette 12 MB'ı ağdan ikinci kez indiriyordu);
-  // ilk ziyaretteki kopyayı sayfa KATALOG önbelleğine kendisi yazar, sonraki istekler aşağıdaki "önce ağ" ile güncellenir
+  // özet kurulumda alınır (SW kaydı özet indikten sonra: özet HTTP önbelleğinden gelir); başarısızsa kurulum yine tamamlanır
   e.waitUntil(caches.open(KABUK).then(c => c.addAll(KABUK_DOSYA)
-    .then(() => onyuzOnbellek(c))).then(() => self.skipWaiting()));
+    .then(() => onyuzOnbellek(c)))
+    .then(() => caches.open(KATALOG).then(c => c.addAll(KATALOG_ON)).catch(() => {}))
+    .then(() => self.skipWaiting()));
 });
 
 // sayfanın bağladığı derlenmiş dosyalar (assets/…js, …css) kurulumda önbelleğe alınır: ilk ziyaretten sonra çevrimdışı da açılsın
@@ -33,6 +36,7 @@ async function onyuzOnbellek(c) {
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys()
     .then(l => Promise.all(l.filter(k => k.startsWith("kiyasoto-") && !k.startsWith(SURUM) && k !== KATALOG).map(k => caches.delete(k))))
+    .then(() => caches.open(KATALOG)).then(c => c.delete(yol("katalog.json"))) // S15b öncesi tek parça katalog (12 MB) artık kullanılmıyor
     .then(() => self.clients.claim()));
 });
 
@@ -72,7 +76,7 @@ self.addEventListener("fetch", e => {
     const p = url.pathname.slice(KOK.length); // köke göre yol
     // sayfa: adres çubuğundaki #karşılaştırma korunur, sorgu (?kaynak=pwa) önbellekte tek kopya
     if (req.mode === "navigate") return e.respondWith(onceAg(req, yol("")));
-    if (p === "katalog.json") return e.respondWith(onceAg(req, yol("katalog.json"), 15000, KATALOG));
+    if (katalogParcasi(p)) return e.respondWith(onceAg(req, url.pathname, 15000, KATALOG));
     if (p.startsWith("foto/")) return e.respondWith(onceOnbellek(req, FOTO, FOTO_SINIR));
     if (p.startsWith("pwa/")) return e.respondWith(onceOnbellek(req, KABUK));
     if (p.startsWith("assets/")) return e.respondWith(onceOnbellek(req, ONYUZ, 40));
