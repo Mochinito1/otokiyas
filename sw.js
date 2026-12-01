@@ -4,7 +4,7 @@
 // - Ön yüz dosyaları (assets/: React + antd derlemesi, adları içerik özetli): önce önbellek; kurulumda sayfanın kullandıkları önceden alınır
 // Yollar service worker'ın bulunduğu klasöre göredir: kökte (localhost) de GitHub Pages alt klasöründe de çalışır.
 // SURUM değişince eski önbellekler silinir.
-const SURUM = "kiyasoto-v10";
+const SURUM = "kiyasoto-v11";
 // katalog parçaları (S15b: katalog-ozet, ortak, butce, seri/*) sürümden bağımsız önbellekte: önce ağ, çevrimdışı son kopya
 const KATALOG = "kiyasoto-katalog";
 const katalogParcasi = p => p === "katalog-ozet.json" || p === "ortak.json" || p === "butce.json" || /^seri\/[a-z0-9-]+\.json$/.test(p);
@@ -78,7 +78,7 @@ self.addEventListener("fetch", e => {
     if (req.mode === "navigate") return e.respondWith(onceAg(req, yol("")));
     if (katalogParcasi(p)) return e.respondWith(onceAg(req, url.pathname, 15000, KATALOG));
     if (p.startsWith("foto/")) return e.respondWith(onceOnbellek(req, FOTO, FOTO_SINIR));
-    if (p.startsWith("pwa/")) return e.respondWith(onceOnbellek(req, KABUK));
+    if (p.startsWith("pwa/") || p.startsWith("fonts/")) return e.respondWith(onceOnbellek(req, KABUK));
     if (p.startsWith("assets/")) return e.respondWith(onceOnbellek(req, ONYUZ, 40));
     return;
   }

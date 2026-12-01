@@ -18,15 +18,22 @@
 <meta property="og:description" content="Teknik veriler, TSB kasko değerleri, TÜV raporları ve kronik sorunlarla araçları yan yana karşılaştırın.">
 <meta property="og:url" content="https://arackiyas.com">
 <meta property="og:type" content="website">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
+<link rel="preload" href="./fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/plus-jakarta-sans-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="canonical" href="https://arackiyas.com/">
+<meta property="og:image" content="https://arackiyas.com/pwa/ikon-512.png">
+<meta property="og:locale" content="tr_TR">
+<meta name="twitter:card" content="summary">
+<script>
+  // önbellekteki eski sayfa, yayında silinmiş bir dosyayı isterse (script yüklenemezse) bir kez önbelleksiz yenilenir
+  addEventListener("error", e => { const t = e.target; if (t && t.tagName === "SCRIPT" && t.type === "module") { try { if (sessionStorage.getItem("kiyas-yenile")) return; sessionStorage.setItem("kiyas-yenile", "1"); } catch { return; } location.replace(location.pathname + "?v=" + Date.now() + location.hash); } }, true);
+</script>
 <script>
   // tema tercihi ilk boyamadan önce uygulanır (açılışta yanıp sönme olmasın)
   try { const t = JSON.parse(localStorage.getItem("kiyas-tema")); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch {}
 </script>
-  <script type="module" crossorigin src="./assets/index-tfll7nD3.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Prf00Do6.css">
+  <script type="module" crossorigin src="./assets/index-CHLnOobu.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Hq3KYn9r.css">
 </head>
 <body>
 <div id="root"></div>
