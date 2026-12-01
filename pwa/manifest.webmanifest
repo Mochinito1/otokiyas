@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "KıyasOto · İkinci el araç karşılaştırma (Deneme)",
-  "short_name": "KıyasOto",
-  "description": "İkinci el araçları teknik veri, piyasa değeri, maliyet, kronik sorunlar ve güvenlik açısından yan yana karşılaştırın. Deneme sürümü.",
+  "name": "AraçKıyas — İkinci El & Sıfır Araç Karşılaştırma",
+  "short_name": "AraçKıyas",
+  "description": "Teknik veriler, TSB kasko değerleri, TÜV raporları ve kronik sorunlarla araçları yan yana karşılaştırın.",
   "lang": "tr",
   "dir": "ltr",
   "start_url": "../?kaynak=pwa",
