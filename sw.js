@@ -4,7 +4,7 @@
 // - Ön yüz dosyaları (assets/: React + antd derlemesi, adları içerik özetli): önce önbellek; kurulumda sayfanın kullandıkları önceden alınır
 // Yollar service worker'ın bulunduğu klasöre göredir: kökte (localhost) de GitHub Pages alt klasöründe de çalışır.
 // SURUM değişince eski önbellekler silinir.
-const SURUM = "kiyasoto-v12";
+const SURUM = "kiyasoto-v13";
 // katalog parçaları (S15b: katalog-ozet, ortak, butce, seri/*) sürümden bağımsız önbellekte: önce ağ, çevrimdışı son kopya
 const KATALOG = "kiyasoto-katalog";
 const katalogParcasi = p => p === "yakit.json" || p === "katalog-ozet.json" || p === "ortak.json" || p === "butce.json" || /^seri\/[a-z0-9-]+\.json$/.test(p);
@@ -12,7 +12,7 @@ const KABUK = SURUM + "-kabuk", FOTO = SURUM + "-foto", FONT = SURUM + "-font", 
 const KOK = new URL("./", self.location).pathname; // ör. "/" ya da "/kiyasoto/"
 const yol = p => KOK + p;
 const KATALOG_ON = ["katalog-ozet.json"].map(yol); // kurulumda alınır (küçük); ortak, seriler ve bütçe kullanıldıkça
-const KABUK_DOSYA = ["", "pwa/manifest.webmanifest", "pwa/ikon-192.png", "pwa/ikon-512.png", "pwa/ikon.svg"].map(yol);
+const KABUK_DOSYA = [""].map(yol);
 const FOTO_SINIR = 400; // telefonda yer kaplamasın: en eski fotoğraflar silinir
 
 self.addEventListener("install", e => {
