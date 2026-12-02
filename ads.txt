@@ -1,4 +1,1 @@
-# AraçKıyas — Google AdSense ads.txt
-# AdSense hesabınız açıldığında aşağıdaki satırın başındaki '#' işaretini kaldırıp
-# pub-0000000000000000 yerine kendi yayıncı kimliğinizi yazın:
-# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
+google.com, pub-6288687847840526, DIRECT, f08c47fec0942fa0
