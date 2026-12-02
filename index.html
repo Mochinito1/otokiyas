@@ -30,8 +30,15 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-98CV7BCWB3"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
   function gtag(){dataLayer.push(arguments);}
+  // Consent Mode v2: Google CMP'nin gösterildiği bölgelerde onay gelene kadar reddedilmiş başla
+  gtag('consent', 'default', {
+    ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied',
+    wait_for_update: 500,
+    region: ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH']
+  });
+  gtag('consent', 'default', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' });
+  window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
   gtag('js', new Date());
   gtag('config', 'G-98CV7BCWB3');
 </script>
@@ -50,7 +57,7 @@
   // tema tercihi ilk boyamadan önce uygulanır (açılışta yanıp sönme olmasın)
   try { const t = JSON.parse(localStorage.getItem("kiyas-tema")); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch {}
 </script>
-  <script type="module" crossorigin src="./assets/index-Cs532D86.js"></script>
+  <script type="module" crossorigin src="./assets/index-BPKgeavd.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-NS2p3TtA.css">
 </head>
 <body>

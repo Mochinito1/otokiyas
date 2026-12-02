@@ -30,7 +30,8 @@ export async function onRequest(context) {
   const yol = url.pathname.replace(/^\/+|\/+$/g, "");
 
   // Ana sayfa veya dosya uzantılı statik istekler doğrudan ASSETS'ten döner (uzantı harfle başlar: .js, .css, .png vb.)
-  if (!yol || /\.[a-z][a-z0-9]{0,7}$/i.test(yol) || yol.includes("/")) {
+  // statik alt sayfalar (gizlilik/index.html) seri slug'ı sayılmaz
+  if (!yol || /\.[a-z][a-z0-9]{0,7}$/i.test(yol) || yol.includes("/") || yol === "gizlilik") {
     return env.ASSETS.fetch(request);
   }
 
