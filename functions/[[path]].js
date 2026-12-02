@@ -15,11 +15,13 @@ async function seriler(env, origin) {
   return SERILER;
 }
 
+// model yılı makul aralıkta değilse (ör. 2099) başlıkta gösterilmez
+const yilGecerli = y => y >= 1990 && y <= new Date().getFullYear() + 1;
 function aracAdiCoz(parca, harita) {
   const m = parca.match(/^(.+?)(?:-(\d{4})(?:\.\d+(?:\.\d+)?)?)?$/);
   if (!m || !harita.has(m[1])) return null;
   const ad = harita.get(m[1]);
-  return m[2] ? `${ad} (${m[2]})` : ad;
+  return m[2] && yilGecerli(+m[2]) ? `${ad} (${m[2]})` : ad;
 }
 
 export async function onRequest(context) {
@@ -30,6 +32,13 @@ export async function onRequest(context) {
   // Ana sayfa veya dosya uzantılı statik istekler doğrudan ASSETS'ten döner (uzantı harfle başlar: .js, .css, .png vb.)
   if (!yol || /\.[a-z][a-z0-9]{0,7}$/i.test(yol) || yol.includes("/")) {
     return env.ASSETS.fetch(request);
+  }
+
+  // tek biçim: küçük harf, sonda "/" yok (yinelenen içerik olmasın) → 301
+  let hedef = yol;
+  try { hedef = encodeURI(decodeURIComponent(yol).toLowerCase()); } catch {}
+  if (hedef !== yol || url.pathname !== "/" + yol) {
+    return Response.redirect(`${url.origin}/${hedef}${url.search}`, 301);
   }
 
   // "/index.html" istenirse Pages 308 ile "/"e yönlendirir ve bu yanıt tarayıcıya gider (adres kaybolur) → doğrudan "/" iste
@@ -46,12 +55,15 @@ export async function onRequest(context) {
 
   const baslik = `${parcalar.join(" vs ")} — AraçKıyas`;
   const aciklama = `${parcalar.join(" ve ")} teknik veriler, TSB kasko değeri, yıllık maliyet, TÜV ve kronik sorun karşılaştırması.`;
+  const kanonik = `${url.origin}/${yol}`; // sorgu dizesi (utm vb.) kanonik adrese girmez
 
   return new HTMLRewriter()
     .on("title", { element(el) { el.setInnerContent(baslik); } })
+    .on('link[rel="canonical"]', { element(el) { el.setAttribute("href", kanonik); } })
+    .on('meta[name="description"]', { element(el) { el.setAttribute("content", aciklama); } })
     .on('meta[property="og:title"]', { element(el) { el.setAttribute("content", baslik); } })
     .on('meta[property="og:description"]', { element(el) { el.setAttribute("content", aciklama); } })
-    .on('meta[property="og:url"]', { element(el) { el.setAttribute("content", url.href); } })
+    .on('meta[property="og:url"]', { element(el) { el.setAttribute("content", kanonik); } })
     .on('meta[name="twitter:title"]', { element(el) { el.setAttribute("content", baslik); } })
     .on('meta[name="twitter:description"]', { element(el) { el.setAttribute("content", aciklama); } })
     .transform(res);
