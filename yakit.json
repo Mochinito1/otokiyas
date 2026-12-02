@@ -1,0 +1,16 @@
+{
+  "tarih": "2026-12-02",
+  "yer": "İstanbul Avrupa Yakası",
+  "kaynak": "Opet",
+  "fiyat": {
+    "benzin": 72.64,
+    "dizel": 88.27,
+    "lpg": 50.7,
+    "elektrik": 4.5
+  },
+  "elle": {
+    "lpg": "2026-11-28",
+    "elektrik": "2026-11-28"
+  },
+  "aciklama": "benzin ve dizel her Salı GitHub Actions ile (yayin/.github/workflows/yakit-guncelle.yml) güncellenir; lpg ve elektrik (ev/karma şarj ortalaması) elle tutulur, 'elle' tarihleri gösterilir."
+}
