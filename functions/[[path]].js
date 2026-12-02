@@ -1,16 +1,24 @@
 // Cloudflare Pages Function: temiz karşılaştırma URL'leri (/renault-clio-2025.3.0-vs-opel-combo-2024.3.5)
 // için SPA fallback + WhatsApp / X (Open Graph) dinamik başlık ve açıklama üretir.
-const KISALT = new Set(["bmw", "byd", "mg", "ds", "vw", "gmc", "kia", "suv", "gt", "rs", "amg", "t10x", "t10f", "crv", "hrv", "rav4", "c3", "c4", "c5", "q2", "q3", "q5", "q7", "q8", "x1", "x3", "x5", "a1", "a3", "a4", "a5", "a6", "s60", "xc40", "xc60", "xc90", "i10", "i20", "i30"]);
-function baslikla(slug) {
-  return slug.split("-").filter(Boolean).map(w => {
-    if (KISALT.has(w) || /\d/.test(w)) return w.toUpperCase();
-    return w[0].toUpperCase() + w.slice(1);
-  }).join(" ");
+// Tanınmayan yollar (katalogda olmayan seri) 404.html ile gerçek 404 döner (soft-404 olmasın).
+
+// ön yüzdeki aileSlug (web/src/veri.js) ile aynı olmalı
+const aileSlug = k => String(k || "").toLowerCase().replace(/\|/g, "-").replace(/[^a-z0-9-]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
+
+let SERILER = null; // slug → "Marka Model" (isolate ömrü boyunca önbellek)
+async function seriler(env, origin) {
+  if (SERILER) return SERILER;
+  const r = await env.ASSETS.fetch(new Request(new URL("/katalog-ozet.json", origin)));
+  if (!r.ok) return null;
+  const o = await r.json();
+  SERILER = new Map((o.aileler || []).map(f => [aileSlug(f.key), `${f.marka} ${f.model}`]));
+  return SERILER;
 }
-function aracAdiCoz(parca) {
+
+function aracAdiCoz(parca, harita) {
   const m = parca.match(/^(.+?)(?:-(\d{4})(?:\.\d+(?:\.\d+)?)?)?$/);
-  if (!m) return null;
-  const ad = baslikla(m[1]);
+  if (!m || !harita.has(m[1])) return null;
+  const ad = harita.get(m[1]);
   return m[2] ? `${ad} (${m[2]})` : ad;
 }
 
@@ -24,10 +32,17 @@ export async function onRequest(context) {
     return env.ASSETS.fetch(request);
   }
 
-  const parcalar = yol.split("-vs-").map(aracAdiCoz).filter(Boolean).slice(0, 3);
   // "/index.html" istenirse Pages 308 ile "/"e yönlendirir ve bu yanıt tarayıcıya gider (adres kaybolur) → doğrudan "/" iste
   const res = await env.ASSETS.fetch(new Request(new URL("/", url.origin), request));
-  if (!parcalar.length) return res;
+  const harita = await seriler(env, url.origin).catch(() => null);
+  if (!harita) return res; // özet okunamazsa eski davranış: uygulamayı sun
+
+  let parcalar = [];
+  try { parcalar = decodeURIComponent(yol).toLowerCase().split("-vs-").map(p => aracAdiCoz(p, harita)).filter(Boolean).slice(0, 3); } catch {}
+  if (!parcalar.length) {
+    const nf = await env.ASSETS.fetch(new Request(new URL("/404", url.origin)));
+    return new Response(nf.ok ? nf.body : "Sayfa bulunamadı", { status: 404, headers: { "Content-Type": "text/html; charset=utf-8" } });
+  }
 
   const baslik = `${parcalar.join(" vs ")} — AraçKıyas`;
   const aciklama = `${parcalar.join(" ve ")} teknik veriler, TSB kasko değeri, yıllık maliyet, TÜV ve kronik sorun karşılaştırması.`;
