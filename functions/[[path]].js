@@ -25,7 +25,8 @@ export async function onRequest(context) {
   }
 
   const parcalar = yol.split("-vs-").map(aracAdiCoz).filter(Boolean).slice(0, 3);
-  const res = await env.ASSETS.fetch(new Request(new URL("/index.html", url.origin), request));
+  // "/index.html" istenirse Pages 308 ile "/"e yönlendirir ve bu yanıt tarayıcıya gider (adres kaybolur) → doğrudan "/" iste
+  const res = await env.ASSETS.fetch(new Request(new URL("/", url.origin), request));
   if (!parcalar.length) return res;
 
   const baslik = `${parcalar.join(" vs ")} — AraçKıyas`;
