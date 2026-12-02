@@ -59,7 +59,8 @@ async function onceOnbellek(req, ad, sinir) {
   const c = await caches.open(ad);
   const k = await c.match(req);
   if (k) return k;
-  const r = await fetch(req);
+  // geçici ağ hatasında bir kez daha dene (mobilde kopan bağlantı fotoğrafı kalıcı boş bırakmasın)
+  const r = await fetch(req).catch(() => new Promise(ok => setTimeout(ok, 800)).then(() => fetch(req)));
   if (r.ok || r.type === "opaque") {
     await c.put(req, r.clone());
     if (sinir) c.keys().then(l => { if (l.length > sinir) l.slice(0, l.length - sinir).forEach(x => c.delete(x)); });
