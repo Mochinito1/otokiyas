@@ -4,7 +4,7 @@
 // - Ön yüz dosyaları (assets/: React + antd derlemesi, adları içerik özetli): önce önbellek; kurulumda sayfanın kullandıkları önceden alınır
 // Yollar service worker'ın bulunduğu klasöre göredir: kökte (localhost) de GitHub Pages alt klasöründe de çalışır.
 // SURUM değişince eski önbellekler silinir.
-const SURUM = "kiyasoto-v14";
+const SURUM = "kiyasoto-v15";
 // katalog parçaları (S15b: katalog-ozet, ortak, butce, seri/*) sürümden bağımsız önbellekte: önce ağ, çevrimdışı son kopya
 const KATALOG = "kiyasoto-katalog";
 const katalogParcasi = p => p === "yakit.json" || p === "katalog-ozet.json" || p === "ortak.json" || p === "butce.json" || /^seri\/[a-z0-9-]+\.json$/.test(p);
