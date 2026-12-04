@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
-  // ana sayfanın en büyük görseli (LCP) JS ve katalog beklenmeden istenir; karşılaştırma sayfalarında görsel yoktur
-  if (location.pathname === "/" && !location.hash) { const l = document.createElement("link"); l.rel = "preload"; l.as = "image"; l.href = "/foto/audi-s8.jpg"; l.fetchPriority = "high"; document.head.appendChild(l); }
+  // ana sayfanın en büyük görseli (LCP) hemen istenir (telefonda küçük kopyası); karşılaştırma sayfalarında görsel yoktur
+  if (location.pathname === "/" && !location.hash) { const l = document.createElement("link"); l.rel = "preload"; l.as = "image"; l.href = matchMedia("(max-width: 720px)").matches ? "/assets/hero-audi-s8-720.webp" : "/foto/audi-s8.jpg"; l.fetchPriority = "high"; document.head.appendChild(l); }
 </script>
 <title>AraçKıyas — İkinci El &amp; Sıfır Araç Karşılaştırma</title>
 <link rel="icon" href="favicon.ico?v=7" sizes="48x48">
@@ -27,7 +27,6 @@
 <meta name="twitter:description" content="Teknik puan, TSB kasko değeri, yıllık maliyet, TÜV ve kronik sorun karşılaştırması.">
 <meta name="twitter:image" content="https://arackiyas.com/og-image.jpg?v=7">
 <meta name="google-adsense-account" content="ca-pub-6288687847840526">
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-98CV7BCWB3"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
@@ -61,13 +60,31 @@
       else (window.adsbygoogle = window.adsbygoogle || []).pauseAdRequests = 1; // karar gelene kadar reklam isteği yok
     }
   })();
-  window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
   gtag('js', new Date());
   gtag('config', 'G-98CV7BCWB3');
 </script>
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PKJPHDQG"></script>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6288687847840526"
-     crossorigin="anonymous"></script>
+<script>
+  // Google betikleri (analitik + reklam) ilk çizimle bant genişliği için yarışmasın: sayfa yüklendikten kısa süre sonra,
+  // ilk dokunuş/tuş/tekerlekte ya da en geç 10 sn'de eklenir.
+  // ("scroll" dinlenmez: uygulamanın kendi kaydırmaları ertelemeyi bozuyordu) Onay varsayılanları ve window.cerezOnay yukarıda hazırdır.
+  // GA4 yalnız gtag.js ile sayılır (eski GTM kapsayıcısı aynı etiketi ikinci kez indiriyordu).
+  (function () {
+    var basladi = false, olaylar = ['pointerdown', 'keydown', 'touchstart', 'wheel'], secenek = { capture: true, passive: true };
+    function yukle() {
+      if (basladi) return; basladi = true;
+      olaylar.forEach(function (o) { removeEventListener(o, yukle, secenek); });
+      ['https://www.googletagmanager.com/gtag/js?id=G-98CV7BCWB3', 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6288687847840526'].forEach(function (src) {
+        var s = document.createElement('script'); s.async = true; s.src = src;
+        if (src.indexOf('adsbygoogle') > 0) s.crossOrigin = 'anonymous';
+        document.head.appendChild(s);
+      });
+    }
+    function planla() { setTimeout(yukle, 1500); }
+    olaylar.forEach(function (o) { addEventListener(o, yukle, secenek); });
+    if (document.readyState === 'complete') planla(); else addEventListener('load', planla);
+    setTimeout(yukle, 10000);
+  })();
+</script>
 <link rel="preload" href="./fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./fonts/plus-jakarta-sans-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="https://arackiyas.com/">
@@ -80,11 +97,30 @@
   // tema tercihi ilk boyamadan önce uygulanır (açılışta yanıp sönme olmasın)
   try { const t = JSON.parse(localStorage.getItem("kiyas-tema")); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch {}
 </script>
-  <script type="module" crossorigin src="./assets/index-D6xpJ8N-.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DmXJZLNt.css">
+  <script type="module" crossorigin src="./assets/index-CWRgB_K8.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DmJJJ_24.css">
 </head>
 <body>
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PKJPHDQG" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="root"></div>
+<!-- açılış görünümü: tanıtım alanı JS inmeden çizilir; React ilk çizimde yerine geçer (metin ve sınıflar Vitrin.jsx VitrinHero ile aynı olmalı) -->
+<template id="acilis"><div class="wrap acilis">
+<header class="top acilis-ust" aria-hidden="true"></header>
+<main><section class="vitrin-hero-sar" aria-label="Araç karşılaştırma girişi"><div class="vitrin-hero">
+<div class="vitrin-hero-gorsel" aria-hidden="true"><picture><source media="(max-width: 720px)" srcset="assets/hero-audi-s8-720.webp"><img src="/foto/audi-s8.jpg" alt="" fetchpriority="high"></picture></div>
+<div class="vitrin-hero-ic">
+<h1>Almadan önce <span>yan yana koy</span>, farkı gör.</h1>
+<p class="vitrin-alt">Teknik veri, piyasa değeri, yıllık maliyet ve kronik sorunlar tek sayfada, kaynaklarıyla.</p>
+<div class="vitrin-kpi"><div><strong>616</strong><span>model serisi</span></div><div><strong>16.000+</strong><span>versiyon</span></div><div><strong>22.000+</strong><span>donanım paketi</span></div></div>
+<div class="vitrin-hero-ozet" aria-label="Karşılaştırma kapsamı">
+<span class="vitrin-hero-cip" title="Güç, tüketim, boyut ve donanım yan yana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>Teknik veri</span>
+<span class="vitrin-hero-cip" title="Kasko değeri, yıllık maliyet ve MTV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Piyasa değeri</span>
+<span class="vitrin-hero-cip" title="Motor ve şanzıman kayıtları, kaynaklarıyla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Kronik sorunlar</span>
+<span class="vitrin-hero-cip" title="Euro NCAP ve geri çağırmalar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4"/></svg>Güvenlik</span>
+</div>
+</div></div></section></main>
+</div></template>
+<script>
+  if (location.pathname === "/" && !location.hash) document.getElementById("root").appendChild(document.getElementById("acilis").content.cloneNode(true));
+</script>
 </body>
 </html>

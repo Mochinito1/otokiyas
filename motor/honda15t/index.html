@@ -17,7 +17,6 @@ h3{font-size:1rem;margin:10px 0 6px}table{border-collapse:collapse;width:100%;fo
 footer{margin-top:40px;padding-top:16px;border-top:1px solid #26323f;font-size:.88rem;color:#8B98A5}
 @media(prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light}:root:not([data-theme=dark]) body{background:#F4F6F9;color:#16202A}:root:not([data-theme=dark]) a{color:#12498F}:root:not([data-theme=dark]) .et{border-color:#c4ccd4;color:#44505c}:root:not([data-theme=dark]) .kart,:root:not([data-theme=dark]) footer,:root:not([data-theme=dark]) th,:root:not([data-theme=dark]) td{border-color:#dbe1e7}:root:not([data-theme=dark]) .not,:root:not([data-theme=dark]) footer{color:#5c6873}:root:not([data-theme=dark]) .agir{color:#b02a26}:root:not([data-theme=dark]) .orta{color:#8a5a00}:root:not([data-theme=dark]) .hafif{color:#1f7a4a}:root:not([data-theme=dark]) #tema{border-color:#c4ccd4}}:root[data-theme=light] body{background:#F4F6F9;color:#16202A}:root[data-theme=light] a{color:#12498F}:root[data-theme=light] .et{border-color:#c4ccd4;color:#44505c}:root[data-theme=light] .kart,:root[data-theme=light] footer,:root[data-theme=light] th,:root[data-theme=light] td{border-color:#dbe1e7}:root[data-theme=light] .not,:root[data-theme=light] footer{color:#5c6873}:root[data-theme=light] .agir{color:#b02a26}:root[data-theme=light] .orta{color:#8a5a00}:root[data-theme=light] .hafif{color:#1f7a4a}:root[data-theme=light] #tema{border-color:#c4ccd4}</style><script>try{var t=JSON.parse(localStorage.getItem("kiyas-tema"));if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="google-adsense-account" content="ca-pub-6288687847840526">
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-98CV7BCWB3"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
@@ -51,13 +50,31 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid #26323f;font-size:.
       else (window.adsbygoogle = window.adsbygoogle || []).pauseAdRequests = 1; // karar gelene kadar reklam isteği yok
     }
   })();
-  window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
   gtag('js', new Date());
   gtag('config', 'G-98CV7BCWB3');
 </script>
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PKJPHDQG"></script>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6288687847840526"
-     crossorigin="anonymous"></script>
+<script>
+  // Google betikleri (analitik + reklam) ilk çizimle bant genişliği için yarışmasın: sayfa yüklendikten kısa süre sonra,
+  // ilk dokunuş/tuş/tekerlekte ya da en geç 10 sn'de eklenir.
+  // ("scroll" dinlenmez: uygulamanın kendi kaydırmaları ertelemeyi bozuyordu) Onay varsayılanları ve window.cerezOnay yukarıda hazırdır.
+  // GA4 yalnız gtag.js ile sayılır (eski GTM kapsayıcısı aynı etiketi ikinci kez indiriyordu).
+  (function () {
+    var basladi = false, olaylar = ['pointerdown', 'keydown', 'touchstart', 'wheel'], secenek = { capture: true, passive: true };
+    function yukle() {
+      if (basladi) return; basladi = true;
+      olaylar.forEach(function (o) { removeEventListener(o, yukle, secenek); });
+      ['https://www.googletagmanager.com/gtag/js?id=G-98CV7BCWB3', 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6288687847840526'].forEach(function (src) {
+        var s = document.createElement('script'); s.async = true; s.src = src;
+        if (src.indexOf('adsbygoogle') > 0) s.crossOrigin = 'anonymous';
+        document.head.appendChild(s);
+      });
+    }
+    function planla() { setTimeout(yukle, 1500); }
+    olaylar.forEach(function (o) { addEventListener(o, yukle, secenek); });
+    if (document.readyState === 'complete') planla(); else addEventListener('load', planla);
+    setTimeout(yukle, 10000);
+  })();
+</script>
 </head><body><main>
 <button id="tema" type="button">Açık / koyu</button><script>document.getElementById("tema").onclick=function(){var r=document.documentElement,k=r.dataset.theme?r.dataset.theme==="dark":!matchMedia("(prefers-color-scheme: light)").matches,y=k?"light":"dark";r.dataset.theme=y;try{localStorage.setItem("kiyas-tema",JSON.stringify(y))}catch(e){}}</script>
 <p class="ust"><a href="/">← AraçKıyas</a> · <a href="/sorunlar/">Kronik sorunlar</a> · <a href="/motorlar/">Motorlar</a></p>
