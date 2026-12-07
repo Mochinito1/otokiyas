@@ -90,8 +90,8 @@
 <link rel="canonical" href="https://arackiyas.com/">
 <meta property="og:locale" content="tr_TR">
 <script>
-  // önbellekteki eski sayfa, yayında silinmiş bir dosyayı isterse (script yüklenemezse) bir kez önbelleksiz yenilenir
-  addEventListener("error", e => { const t = e.target; if (t && t.tagName === "SCRIPT" && t.type === "module") { try { if (sessionStorage.getItem("kiyas-yenile")) return; sessionStorage.setItem("kiyas-yenile", "1"); } catch { return; } location.replace(location.pathname + "?v=" + Date.now() + location.hash); } }, true);
+  // önbellekteki eski sayfa, yayında silinmiş bir dosyayı isterse (script yüklenemezse) botlar hariç bir kez temiz yenilenir (?v= yönlendirmesi üretmeden)
+  addEventListener("error", e => { const t = e.target; if (t && t.tagName === "SCRIPT" && t.type === "module") { if (/bot|crawl|spider|slurp|mediapartners/i.test(navigator.userAgent)) return; try { if (sessionStorage.getItem("kiyas-yenile")) return; sessionStorage.setItem("kiyas-yenile", "1"); } catch { return; } fetch(location.pathname, { cache: "reload" }).catch(() => {}).finally(() => location.reload()); } }, true);
 </script>
 <script>
   // tema tercihi ilk boyamadan önce uygulanır (açılışta yanıp sönme olmasın)
