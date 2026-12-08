@@ -18,6 +18,7 @@ async function seriler(env, origin) {
 // model yılı makul aralıkta değilse (ör. 2099) başlıkta gösterilmez
 const yilGecerli = y => y >= 1990 && y <= new Date().getFullYear() + 1;
 function aracAdiCoz(parca, harita) {
+  if (harita.has(parca)) return harita.get(parca); // "peugeot-3008": sayılı seri adı yıl sanılmasın
   const m = parca.match(/^(.+?)(?:-(\d{4})(?:\.\d+(?:\.\d+)?)?)?$/);
   if (!m || !harita.has(m[1])) return null;
   const ad = harita.get(m[1]);
