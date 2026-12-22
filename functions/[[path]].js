@@ -25,10 +25,33 @@ function aracAdiCoz(parca, harita) {
   return m[2] && yilGecerli(+m[2]) ? `${ad} (${m[2]})` : ad;
 }
 
+const bulunamadi = async (env, origin) => {
+  const nf = await env.ASSETS.fetch(new Request(new URL("/404", origin)));
+  return new Response(nf.ok ? nf.body : "Sayfa bulunamadı", { status: 404, headers: { "Content-Type": "text/html; charset=utf-8" } });
+};
+
+// Haberler (scripts/haberler.js): yalnız derlemede üretilmiş sayfalar sunulur. Üretilen adreslerin listesi /haberler/liste.json içindedir
+// ({n, sayfalar}); yayında haber yoksa dosya da yoktur ve /haberler/ altı gerçek 404 döner (SPA yedeğine düşmez).
+async function haberYolu(yol, url, env, request) {
+  let liste = null;
+  try {
+    const r = await env.ASSETS.fetch(new Request(new URL("/haberler/liste.json", url.origin)));
+    if (r.ok && /json/.test(r.headers.get("content-type") || "")) liste = await r.json();
+  } catch {}
+  const sayfalar = liste && Array.isArray(liste.sayfalar) ? liste.sayfalar : [];
+  let ad; try { ad = decodeURIComponent("/" + yol + "/").toLowerCase(); } catch { return bulunamadi(env, url.origin); }
+  if (!sayfalar.includes(ad)) return bulunamadi(env, url.origin);
+  if (url.pathname !== ad) return Response.redirect(url.origin + ad + url.search, 301);
+  return env.ASSETS.fetch(request);
+}
+
 export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
   const yol = url.pathname.replace(/^\/+|\/+$/g, "");
+
+  // /haberler ve /haberler/...: yalnız üretilmiş sayfalar (dosya uzantılı istekler — liste.json, görseller — aşağıdaki genel kurala kalır)
+  if ((yol === "haberler" || yol.startsWith("haberler/")) && !/\.[a-z][a-z0-9]{0,7}$/i.test(yol)) return haberYolu(yol, url, env, request);
 
   // Ana sayfa veya dosya uzantılı statik istekler doğrudan ASSETS'ten döner (uzantı harfle başlar: .js, .css, .png vb.)
   // statik alt sayfalar (gizlilik, sorunlar, motorlar /index.html; sorun/<kod>/ ve motor/<id>/ "/" içerdiği için zaten geçer) seri slug'ı sayılmaz
@@ -51,8 +74,7 @@ export async function onRequest(context) {
   let parcalar = [];
   try { parcalar = decodeURIComponent(yol).toLowerCase().split("-vs-").map(p => aracAdiCoz(p, harita)).filter(Boolean).slice(0, 3); } catch {}
   if (!parcalar.length) {
-    const nf = await env.ASSETS.fetch(new Request(new URL("/404", url.origin)));
-    return new Response(nf.ok ? nf.body : "Sayfa bulunamadı", { status: 404, headers: { "Content-Type": "text/html; charset=utf-8" } });
+    return bulunamadi(env, url.origin);
   }
 
   const baslik = `${parcalar.join(" vs ")} — AraçKıyas`;
