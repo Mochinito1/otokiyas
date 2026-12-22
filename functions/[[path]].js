@@ -45,6 +45,24 @@ async function haberYolu(yol, url, env, request) {
   return env.ASSETS.fetch(request);
 }
 
+// Hazır karşılaştırma sayfaları (scripts/karsilastirma-sayfalar.js): yayındaki çiftlerin listesi /karsilastirma/liste.json içindedir
+// ({n, cift:["a-vs-b"]}); yayında çift yoksa dosya da yoktur ve her şey eskisi gibi çalışır. Sayfanın kendisi /karsilastirma/<çift>/ altında
+// durur ama adresi /<çift>'tir: o yola doğrudan gelen istek 301 ile /<çift>'e gider. Ters sıra (/b-vs-a) 301 ile tek adrese gider.
+// Yıllı / paketli adresler (a-2025-vs-b-2025) ve listede olmayan çiftler bu kurala girmez: uygulama açılır (statik sayfaya geri dönmez).
+let CIFTLER = { t: 0, s: new Set() };
+async function ciftler(env, origin) {
+  if (Date.now() - CIFTLER.t < 60000) return CIFTLER.s;
+  let s = new Set();
+  try {
+    const r = await env.ASSETS.fetch(new Request(new URL("/karsilastirma/liste.json", origin)));
+    if (r.ok && /json/.test(r.headers.get("content-type") || "")) { const j = await r.json(); if (j && Array.isArray(j.cift)) s = new Set(j.cift); }
+  } catch {}
+  CIFTLER = { t: Date.now(), s };
+  return s;
+}
+// statik sayfa yanıtı: service worker bunu uygulama kabuğu olarak önbelleğe koymasın (pwa/sw.js, x-statik)
+const statikYanit = r => { const h = new Headers(r.headers); h.set("X-Statik", "1"); return new Response(r.body, { status: r.status, headers: h }); };
+
 export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -52,6 +70,12 @@ export async function onRequest(context) {
 
   // /haberler ve /haberler/...: yalnız üretilmiş sayfalar (dosya uzantılı istekler — liste.json, görseller — aşağıdaki genel kurala kalır)
   if ((yol === "haberler" || yol.startsWith("haberler/")) && !/\.[a-z][a-z0-9]{0,7}$/i.test(yol)) return haberYolu(yol, url, env, request);
+
+  // /karsilastirma/<çift>/ iç adresi: adresi /<çift>'tir (yinelenen içerik olmasın)
+  if (yol.startsWith("karsilastirma/") && !/\.[a-z][a-z0-9]{0,7}$/i.test(yol)) {
+    const sl = yol.split("/")[1], l = await ciftler(env, url.origin);
+    return l.has(sl) ? Response.redirect(url.origin + "/" + sl + url.search, 301) : bulunamadi(env, url.origin);
+  }
 
   // Ana sayfa veya dosya uzantılı statik istekler doğrudan ASSETS'ten döner (uzantı harfle başlar: .js, .css, .png vb.)
   // statik alt sayfalar (gizlilik, sorunlar, motorlar /index.html; sorun/<kod>/ ve motor/<id>/ "/" içerdiği için zaten geçer) seri slug'ı sayılmaz
@@ -64,6 +88,14 @@ export async function onRequest(context) {
   try { hedef = encodeURI(decodeURIComponent(yol).toLowerCase()); } catch {}
   if (hedef !== yol || url.pathname !== "/" + yol) {
     return Response.redirect(`${url.origin}/${hedef}${url.search}`, 301);
+  }
+
+  // yayındaki çift: statik sayfa; ters sıra: 301 tek adrese
+  const cl = await ciftler(env, url.origin);
+  if (cl.size) {
+    if (cl.has(yol)) { const r = await env.ASSETS.fetch(new Request(new URL("/karsilastirma/" + yol + "/", url.origin), request)); if (r.ok) return statikYanit(r); }
+    const p = yol.split("-vs-");
+    if (p.length === 2 && cl.has(p[1] + "-vs-" + p[0])) return Response.redirect(url.origin + "/" + p[1] + "-vs-" + p[0] + url.search, 301);
   }
 
   // "/index.html" istenirse Pages 308 ile "/"e yönlendirir ve bu yanıt tarayıcıya gider (adres kaybolur) → doğrudan "/" iste

@@ -45,7 +45,7 @@ async function onceAg(req, anahtar, sure = 6000, ad = KABUK) {
   const c = await caches.open(ad);
   try {
     const r = await Promise.race([fetch(req), new Promise((_, red) => setTimeout(() => red(new Error("zaman aşımı")), sure))]);
-    if (r.ok) c.put(anahtar, r.clone());
+    if (r.ok && !r.headers.get("x-statik")) c.put(anahtar, r.clone()); // x-statik: hazır karşılaştırma sayfası uygulama kabuğu olarak saklanmaz
     return r;
   } catch (hata) {
     const k = await c.match(anahtar);
