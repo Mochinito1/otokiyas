@@ -1,16 +1,18 @@
 {
   "tarih": "2026-12-22",
   "yer": "İstanbul Avrupa Yakası",
-  "kaynak": "Opet",
+  "kaynak": "Opet (benzin, motorin) · Petrol Ofisi (LPG)",
   "fiyat": {
     "benzin": 75.04,
     "dizel": 89.19,
-    "lpg": 50.7,
+    "lpg": 46.5,
     "elektrik": 4.5
   },
   "elle": {
-    "lpg": "2026-11-28",
     "elektrik": "2026-11-28"
   },
-  "aciklama": "benzin ve dizel her Salı GitHub Actions ile (yayin/.github/workflows/yakit-guncelle.yml) güncellenir; lpg ve elektrik (ev/karma şarj ortalaması) elle tutulur, 'elle' tarihleri gösterilir."
+  "aciklama": "benzin ve motorin Opet'ten, LPG Petrol Ofisi'nden (İstanbul Avrupa, KDV dahil) her Salı GitHub Actions ile (yayin/.github/workflows/yakit-guncelle.yml) güncellenir; elektrik (ev/karma şarj ortalaması) elle tutulur, 'elle' ve 'otomatik' tarihleri gösterilir.",
+  "otomatik": {
+    "lpg": "2026-12-22"
+  }
 }

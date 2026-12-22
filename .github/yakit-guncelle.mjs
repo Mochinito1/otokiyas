@@ -3,12 +3,34 @@
 // Kaynak: Opet'in herkese açık fiyat servisi, İstanbul Avrupa Yakası ilçelerinin ortancası.
 // Ürünler: Kurşunsuz 95 = A100. Motorin: önce A128 (EcoForce); Opet 22.12.2026'da listeden kaldırınca
 // tek motorin A121 (UltraForce) kaldı, bu yüzden A128 yoksa A121 alınır. Kod değişirse hata mesajı gelen kodları yazar.
-// LPG ve elektrik için otomatik kaynak yok: dosyadaki mevcut değerler ve "elle" tarihleri korunur.
-// Güvenlik: veri alınamazsa ya da fiyat önceki değerden %35'ten fazla saparsa dosya DEĞİŞTİRİLMEZ (çıkış kodu 1).
+// LPG: Petrol Ofisi fiyat sayfası, "ISTANBUL (AVRUPA)" satırı, "Otogaz" başlıklı sütun, KDV dahil (with-tax) değer.
+//   Okunursa elle.lpg silinir, otomatik.lpg = bugün yazılır. Okunamaz ya da %35'ten fazla saparsa benzin/motorin yine güncellenir;
+//   eski LPG değeri ve tarihi kalır, günlüğe uyarı (::warning::) yazılır.
+// Elektrik için otomatik kaynak yok: dosyadaki değer ve "elle.elektrik" tarihi aynen korunur.
+// Güvenlik: benzin/motorin alınamazsa ya da önceki değerden %35'ten fazla saparsa dosya DEĞİŞTİRİLMEZ (çıkış kodu 1).
 import fs from "node:fs";
 import { pathToFileURL } from "node:url";
 
 const URL_ = "https://api.opet.com.tr/api/fuelprices/prices?ProvinceCode=934&IncludeAllProducts=true";
+const PO_URL = "https://www.petrolofisi.com.tr/akaryakit-fiyatlari";
+const UA = { "user-agent": "Mozilla/5.0 (arackiyas yakit guncelleyici)" };
+const duz = h => h.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+
+// Petrol Ofisi sayfasından İstanbul (Avrupa) Otogaz KDV dahil TL/lt. Sütun sıra numarasıyla değil başlıkla eşleşir.
+export function lpgOku(html) {
+  const basliklar = [...String(html).matchAll(/<th[^>]*>([\s\S]*?)<\/th>/gi)].map(m => duz(m[1]));
+  const sutun = basliklar.findIndex(b => /otogaz/i.test(b));
+  if (sutun < 0) throw new Error("PO tablosunda 'Otogaz' sütunu yok");
+  const satirlar = [...String(html).matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)].map(m => [...m[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map(t => t[1]));
+  const satir = satirlar.find(h => h.length && /ISTANBUL\s*\(AVRUPA\)/i.test(duz(h[0])));
+  if (!satir) throw new Error("PO tablosunda 'ISTANBUL (AVRUPA)' satırı yok");
+  const hucre = satir[sutun];
+  const m = hucre && hucre.match(/class="[^"]*with-tax[^"]*"[^>]*>\s*([\d.,]+)\s*</i);
+  if (!m) throw new Error("Otogaz hücresinde KDV dahil fiyat yok");
+  const v = parseFloat(m[1].includes(".") ? m[1].replace(/,/g, "") : m[1].replace(",", "."));
+  if (!(v >= 5 && v <= 300)) throw new Error("Otogaz fiyatı makul aralıkta değil: " + m[1]);
+  return v;
+}
 export const BENZIN_KODLARI = ["A100"];
 export const MOTORIN_KODLARI = ["A128", "A121"]; // öncelik sırasıyla
 const ortanca = l => { const s = [...l].sort((a, b) => a - b); return s[s.length >> 1]; };
@@ -36,7 +58,7 @@ async function calistir() {
   const onceki = JSON.parse(fs.readFileSync(yol, "utf8"));
   let veri;
   try {
-    const r = await fetch(URL_, { headers: { "user-agent": "Mozilla/5.0 (arackiyas yakit guncelleyici)" }, signal: AbortSignal.timeout(30000) });
+    const r = await fetch(URL_, { headers: UA, signal: AbortSignal.timeout(30000) });
     if (!r.ok) throw new Error("HTTP " + r.status);
     veri = await r.json();
   } catch (e) { console.error("Fiyat servisi alınamadı:", e.message); process.exit(1); }
@@ -48,11 +70,26 @@ async function calistir() {
     const eski = onceki.fiyat[ad];
     if (eski && Math.abs(yeni / eski - 1) > 0.35) { console.error(`${ad} fiyatı beklenmedik değişti (${eski} → ${yeni}); dosya değiştirilmedi`); process.exit(1); }
   }
+  // LPG: hata benzin/motorin güncellemesini durdurmaz
+  let lpg = null;
+  try {
+    const r = await fetch(PO_URL, { headers: UA, signal: AbortSignal.timeout(30000) });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    lpg = lpgOku(await r.text());
+    const eski = onceki.fiyat.lpg;
+    if (eski && Math.abs(lpg / eski - 1) > 0.35) throw new Error(`LPG fiyatı beklenmedik değişti (${eski} → ${lpg})`);
+  } catch (e) { lpg = null; console.warn(`::warning::LPG güncellenemedi, eski değer (${onceki.fiyat.lpg}) kaldı: ${e.message}`); }
   const bugun = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" }); // YYYY-MM-DD
-  const yeni = { ...onceki, tarih: bugun, yer: "İstanbul Avrupa Yakası", kaynak: "Opet", fiyat: { ...onceki.fiyat, benzin, dizel } };
-  if (JSON.stringify(yeni.fiyat) === JSON.stringify(onceki.fiyat) && onceki.tarih === bugun) { console.log("Değişiklik yok"); process.exit(0); }
+  const yeni = { ...onceki, tarih: bugun, yer: "İstanbul Avrupa Yakası", kaynak: "Opet (benzin, motorin) · Petrol Ofisi (LPG)", fiyat: { ...onceki.fiyat, benzin, dizel } };
+  yeni.aciklama = "benzin ve motorin Opet'ten, LPG Petrol Ofisi'nden (İstanbul Avrupa, KDV dahil) her Salı GitHub Actions ile (yayin/.github/workflows/yakit-guncelle.yml) güncellenir; elektrik (ev/karma şarj ortalaması) elle tutulur, 'elle' ve 'otomatik' tarihleri gösterilir.";
+  if (lpg != null) {
+    yeni.fiyat.lpg = lpg;
+    const { lpg: _, ...elle } = onceki.elle || {}; yeni.elle = elle;
+    yeni.otomatik = { ...(onceki.otomatik || {}), lpg: bugun };
+  }
+  if (JSON.stringify(yeni) === JSON.stringify(onceki)) { console.log("Değişiklik yok"); process.exit(0); }
   fs.writeFileSync(yol, JSON.stringify(yeni, null, 2) + "\n");
-  console.log(`Güncellendi (${bugun}): benzin ${benzin}, motorin ${dizel} (${dizelKod})`);
+  console.log(`Güncellendi (${bugun}): benzin ${benzin}, motorin ${dizel} (${dizelKod}), LPG ${lpg ?? "değişmedi"}`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await calistir();
