@@ -81,7 +81,7 @@ async function calistir() {
   } catch (e) { lpg = null; console.warn(`::warning::LPG güncellenemedi, eski değer (${onceki.fiyat.lpg}) kaldı: ${e.message}`); }
   const bugun = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" }); // YYYY-MM-DD
   const yeni = { ...onceki, tarih: bugun, yer: "İstanbul Avrupa Yakası", kaynak: "Opet (benzin, motorin) · Petrol Ofisi (LPG)", fiyat: { ...onceki.fiyat, benzin, dizel } };
-  yeni.aciklama = "benzin ve motorin Opet'ten, LPG Petrol Ofisi'nden (İstanbul Avrupa, KDV dahil) her Salı GitHub Actions ile (yayin/.github/workflows/yakit-guncelle.yml) güncellenir; elektrik (ev/karma şarj ortalaması) elle tutulur, 'elle' ve 'otomatik' tarihleri gösterilir.";
+  yeni.aciklama = "benzin ve motorin Opet'ten, LPG Petrol Ofisi'nden (İstanbul Avrupa, KDV dahil) her Salı GitHub Actions ile (yayin/.github/workflows/yakit-guncelle.yml) güncellenir; elektrik (evde şarj: mesken üst kademe, 240 kWh/ay üzeri, vergiler dahil yaklaşık; EPDK 4 Nisan 2026 tarifesi) elle tutulur, 'elle' ve 'otomatik' tarihleri gösterilir.";
   if (lpg != null) {
     yeni.fiyat.lpg = lpg;
     const { lpg: _, ...elle } = onceki.elle || {}; yeni.elle = elle;
