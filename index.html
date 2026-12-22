@@ -74,6 +74,8 @@
     function yukle() {
       if (basladi) return; basladi = true;
       olaylar.forEach(function (o) { removeEventListener(o, yukle, secenek); });
+      // yerel test ve *.pages.dev önizlemesi canlı ölçümü/reklamı kirletmesin: yalnız canlı alan adında yüklenir
+      if (location.hostname !== 'arackiyas.com') return;
       ['https://www.googletagmanager.com/gtag/js?id=G-98CV7BCWB3', 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6288687847840526'].forEach(function (src) {
         var s = document.createElement('script'); s.async = true; s.src = src;
         if (src.indexOf('adsbygoogle') > 0) s.crossOrigin = 'anonymous';
