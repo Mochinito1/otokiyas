@@ -101,7 +101,6 @@ body { padding-bottom: 0 }
 .top.ust-sekmeli .ust-sekme:hover { color: #fff }
 .top.ust-sekmeli .ust-sekme.on { color: #fff; font-weight: 700; border-bottom-color: #4F8BFF }
 .top.ust-sekmeli .ust-sekme[hidden] { display: none }
-.top.ust-sekmeli .ust-sekme.bekle { visibility: hidden } 
 .top.ust-sekmeli .search { grid-area: ara; justify-self: end; width: 100%; max-width: 272px; position: relative }
 .top.ust-sekmeli .search .ant-input-affix-wrapper, .top.ust-sekmeli .search .h-ara { background: rgb(255 255 255 / .08); border: 1px solid rgb(255 255 255 / .2); border-radius: 7px; box-shadow: none; color: #f1f5f9 }
 .top.ust-sekmeli .search .ant-input-affix-wrapper { height: 34px; padding: 0 10px }
@@ -150,6 +149,10 @@ body { padding-bottom: 0 }
 @media (min-width: 793px) {
   .alt-bilgi .alt-grid, .alt-bilgi .alt-taban { --alt-en: min(100vw - 50.2px, 1531.2px); width: var(--alt-en); max-width: none; margin-inline: calc((100% - var(--alt-en)) / 2) }
 }
+.top.acilis-ust .search .h-ara { display: flex; align-items: center; gap: 4px; padding: 0 10px; color: #9FB2C7; overflow: hidden; white-space: nowrap }
+.top.acilis-ust .search .h-ara svg { width: 16px; height: 16px; flex: none }
+@media (prefers-color-scheme: light) { :root:not([data-theme=dark]) .top.acilis-ust .search .h-ara { color: #64748b } }
+:root[data-theme=light] .top.acilis-ust .search .h-ara { color: #64748b }
 .ic-kok { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; padding-top: 12px; padding-bottom: 24px; }
 .ic-kok > * { min-width: 0; }
 .ic-ust-kompakt { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
