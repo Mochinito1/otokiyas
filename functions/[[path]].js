@@ -19,7 +19,8 @@ async function seriler(env, origin) {
 const yilGecerli = y => y >= 1990 && y <= new Date().getFullYear() + 1;
 function aracAdiCoz(parca, harita) {
   if (harita.has(parca)) return harita.get(parca); // "peugeot-3008": sayılı seri adı yıl sanılmasın
-  const m = parca.match(/^(.+?)(?:-(\d{4})(?:\.\d+(?:\.\d+)?)?)?$/);
+  // .motor.paket numaraları ve ad özetleri (_<motor>_<paket>, web/src/veri.js durumYolu) başlığa girmez
+  const m = parca.match(/^(.+?)(?:-(\d{4})(?:\.\d+(?:\.\d+)?(?:_[0-9a-z]+){0,2})?)?$/);
   if (!m || !harita.has(m[1])) return null;
   const ad = harita.get(m[1]);
   return m[2] && yilGecerli(+m[2]) ? `${ad} (${m[2]})` : ad;
