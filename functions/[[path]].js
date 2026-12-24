@@ -33,10 +33,11 @@ const bulunamadi = async (env, origin) => {
 
 // Haberler (scripts/haberler.js): yalnız derlemede üretilmiş sayfalar sunulur. Üretilen adreslerin listesi /haberler/liste.json içindedir
 // ({n, sayfalar}); yayında haber yoksa dosya da yoktur ve /haberler/ altı gerçek 404 döner (SPA yedeğine düşmez).
-async function haberYolu(yol, url, env, request) {
+// Blog (scripts/blog.js) aynı kuralı kullanır: bolum "haberler" ya da "blog", liste /<bolum>/liste.json.
+async function haberYolu(yol, url, env, request, bolum = "haberler") {
   let liste = null;
   try {
-    const r = await env.ASSETS.fetch(new Request(new URL("/haberler/liste.json", url.origin)));
+    const r = await env.ASSETS.fetch(new Request(new URL("/" + bolum + "/liste.json", url.origin)));
     if (r.ok && /json/.test(r.headers.get("content-type") || "")) liste = await r.json();
   } catch {}
   const sayfalar = liste && Array.isArray(liste.sayfalar) ? liste.sayfalar : [];
@@ -71,6 +72,8 @@ export async function onRequest(context) {
 
   // /haberler ve /haberler/...: yalnız üretilmiş sayfalar (dosya uzantılı istekler — liste.json, görseller — aşağıdaki genel kurala kalır)
   if ((yol === "haberler" || yol.startsWith("haberler/")) && !/\.[a-z][a-z0-9]{0,7}$/i.test(yol)) return haberYolu(yol, url, env, request);
+  // /blog ve /blog/...: aynı kural
+  if ((yol === "blog" || yol.startsWith("blog/")) && !/\.[a-z][a-z0-9]{0,7}$/i.test(yol)) return haberYolu(yol, url, env, request, "blog");
 
   // /karsilastirma/<çift>/ iç adresi: adresi /<çift>'tir (yinelenen içerik olmasın)
   if (yol.startsWith("karsilastirma/") && !/\.[a-z][a-z0-9]{0,7}$/i.test(yol)) {
