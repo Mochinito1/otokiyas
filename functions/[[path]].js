@@ -83,7 +83,7 @@ export async function onRequest(context) {
 
   // Ana sayfa veya dosya uzantılı statik istekler doğrudan ASSETS'ten döner (uzantı harfle başlar: .js, .css, .png vb.)
   // statik alt sayfalar (gizlilik, sorunlar, motorlar /index.html; sorun/<kod>/ ve motor/<id>/ "/" içerdiği için zaten geçer) seri slug'ı sayılmaz
-  if (!yol || /\.[a-z][a-z0-9]{0,7}$/i.test(yol) || yol.includes("/") || ["gizlilik", "sorunlar", "motorlar", "mtv-hesaplama"].includes(yol)) {
+  if (!yol || /\.[a-z][a-z0-9]{0,7}$/i.test(yol) || yol.includes("/") || ["gizlilik", "sorunlar", "motorlar", "mtv-hesaplama", "hakkinda", "veri-kaynaklari", "iletisim"].includes(yol)) {
     return env.ASSETS.fetch(request);
   }
 
