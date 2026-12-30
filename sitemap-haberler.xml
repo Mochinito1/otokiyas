@@ -1,16 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
-  <url><loc>https://arackiyas.com/haberler/</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://arackiyas.com/haberler/</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://arackiyas.com/haberler/kategori/guvenlik/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://arackiyas.com/haberler/kategori/resmi/</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://arackiyas.com/haberler/kategori/geri-cagirma/</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://arackiyas.com/haberler/kategori/piyasa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://arackiyas.com/haberler/kategori/gundem/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://arackiyas.com/haberler/alpine-a390-yangin-riski-araci-kullanmayin/</loc><lastmod>2026-12-30</lastmod><news:news><news:publication><news:name>AraçKıyas</news:name><news:language>tr</news:language></news:publication><news:publication_date>2026-12-30T15:19:46+03:00</news:publication_date><news:title>Alpine'den A390 sahiplerine uyarı: Aracı kullanmayın</news:title></news:news></url>
   <url><loc>https://arackiyas.com/haberler/2027-engelli-otv-istisnasi-arac-siniri/</loc><lastmod>2026-12-29</lastmod><news:news><news:publication><news:name>AraçKıyas</news:name><news:language>tr</news:language></news:publication><news:publication_date>2026-12-29T00:13:29+03:00</news:publication_date><news:title>Engelliye ÖTV'siz araç sınırı 3,67 milyon TL olabilir</news:title></news:news></url>
   <url><loc>https://arackiyas.com/haberler/2027-trafik-cezalari-kirmizi-isik/</loc><lastmod>2026-12-29</lastmod><news:news><news:publication><news:name>AraçKıyas</news:name><news:language>tr</news:language></news:publication><news:publication_date>2026-12-29T00:13:29+03:00</news:publication_date><news:title>Kırmızı ışık cezası 2027'de 6.391 TL'ye çıkabilir</news:title></news:news></url>
   <url><loc>https://arackiyas.com/haberler/arac-kiralama-depozito-siniri-2027/</loc><lastmod>2026-12-29</lastmod><news:news><news:publication><news:name>AraçKıyas</news:name><news:language>tr</news:language></news:publication><news:publication_date>2026-12-29T00:08:51+03:00</news:publication_date><news:title>Kiralık araçta 6 güne kadar depozito en çok 3 günlük kira</news:title></news:news></url>
   <url><loc>https://arackiyas.com/haberler/yeni-plaka-karekod-1-ocak-2027/</loc><lastmod>2026-12-29</lastmod><news:news><news:publication><news:name>AraçKıyas</news:name><news:language>tr</news:language></news:publication><news:publication_date>2026-12-29T00:08:51+03:00</news:publication_date><news:title>Plakalara karekod geliyor: Eskisini değiştirmek şart değil</news:title></news:news></url>
-  <url><loc>https://arackiyas.com/haberler/evde-sarj-elektrik-siniri-3000-kwh-2027/</loc><lastmod>2026-12-27</lastmod><news:news><news:publication><news:name>AraçKıyas</news:name><news:language>tr</news:language></news:publication><news:publication_date>2026-12-27T17:45:23+03:00</news:publication_date><news:title>Evde şarja dikkat: Destekli elektrik sınırı 3.000 kWh</news:title></news:news></url>
-  <url><loc>https://arackiyas.com/haberler/habas-otomobil-gebze-test-araci/</loc><lastmod>2026-12-27</lastmod><news:news><news:publication><news:name>AraçKıyas</news:name><news:language>tr</news:language></news:publication><news:publication_date>2026-12-27T17:45:23+03:00</news:publication_date><news:title>Gebze'de görülen kamuflajlı araç HABAŞ'ın olabilir</news:title></news:news></url>
+  <url><loc>https://arackiyas.com/haberler/evde-sarj-elektrik-siniri-3000-kwh-2027/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://arackiyas.com/haberler/habas-otomobil-gebze-test-araci/</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://arackiyas.com/haberler/2027-arac-muayene-ucreti/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://arackiyas.com/haberler/toyota-rav4-hybrid-turkiye-fiyati/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://arackiyas.com/haberler/ikinci-el-arac-satis-suresi-4-ay/</loc><lastmod>2026-12-25</lastmod></url>
