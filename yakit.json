@@ -1,10 +1,10 @@
 {
-  "tarih": "2026-12-24",
+  "tarih": "2027-01-01",
   "yer": "İstanbul Avrupa Yakası",
   "kaynak": "Opet (benzin, motorin) · Petrol Ofisi (LPG)",
   "fiyat": {
-    "benzin": 77.31,
-    "dizel": 89.19,
+    "benzin": 77.43,
+    "dizel": 84.28,
     "lpg": 46.5,
     "elektrik": 4.86
   },
@@ -13,6 +13,6 @@
   },
   "aciklama": "benzin ve motorin Opet'ten, LPG Petrol Ofisi'nden (İstanbul Avrupa, KDV dahil) her Salı GitHub Actions ile (yayin/.github/workflows/yakit-guncelle.yml) güncellenir; elektrik (evde şarj: mesken üst kademe, 240 kWh/ay üzeri, vergiler dahil yaklaşık; EPDK 4 Nisan 2026 tarifesi) elle tutulur, 'elle' ve 'otomatik' tarihleri gösterilir.",
   "otomatik": {
-    "lpg": "2026-12-24"
+    "lpg": "2027-01-01"
   }
 }
