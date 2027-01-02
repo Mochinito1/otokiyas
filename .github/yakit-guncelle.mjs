@@ -7,6 +7,8 @@
 //   Okunursa elle.lpg silinir, otomatik.lpg = bugün yazılır. Okunamaz ya da %35'ten fazla saparsa benzin/motorin yine güncellenir;
 //   eski LPG değeri ve tarihi kalır, günlüğe uyarı (::warning::) yazılır.
 // Elektrik için otomatik kaynak yok: dosyadaki değer ve "elle.elektrik" tarihi aynen korunur.
+// Yeniden deneme: Opet ya da PO isteği/okuması başarısız olursa 150 sn arayla en çok 3 kez daha denenir
+//   (bekleme YAKIT_BEKLEME_MS ile kısaltılabilir). %35 sapma yeniden denenmez.
 // Güvenlik: benzin/motorin alınamazsa ya da önceki değerden %35'ten fazla saparsa dosya DEĞİŞTİRİLMEZ (çıkış kodu 1).
 import fs from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -53,29 +55,43 @@ export function fiyatlariSec(ham) {
   return { benzin: benzin.fiyat, dizel: dizel.fiyat, dizelKod: dizel.kod };
 }
 
+const YENIDEN = 3;
+const BEKLEME_MS = Number(process.env.YAKIT_BEKLEME_MS ?? 150000);
+
+// İsteği yapıp yanıtı okur; bağlantı, HTTP ya da okuma hatasında bekleyip yeniden dener, sonuncu hatayı fırlatır
+async function dene(ad, url, oku) {
+  for (let n = 1; ; n++) {
+    try {
+      const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(30000) });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return await oku(r);
+    } catch (e) {
+      const neden = e.message + (e.cause?.code ? ` (${e.cause.code})` : "");
+      console.warn(`${ad}: deneme ${n}/${YENIDEN + 1} başarısız: ${neden}`);
+      if (n > YENIDEN) throw new Error(neden);
+      await new Promise(tamam => setTimeout(tamam, BEKLEME_MS));
+    }
+  }
+}
+
+// GitHub Actions'ta nedeni çalışma özetinde gösterir
+function hataylaCik(mesaj) { console.error("::error::" + mesaj); process.exit(1); }
+
 async function calistir() {
   const yol = process.argv[2] || "yakit.json";
   const onceki = JSON.parse(fs.readFileSync(yol, "utf8"));
-  let veri;
-  try {
-    const r = await fetch(URL_, { headers: UA, signal: AbortSignal.timeout(30000) });
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    veri = await r.json();
-  } catch (e) { console.error("Fiyat servisi alınamadı:", e.message); process.exit(1); }
-
   let sec;
-  try { sec = fiyatlariSec(veri); } catch (e) { console.error(e.message); process.exit(1); }
+  try { sec = await dene("Opet", URL_, async r => fiyatlariSec(await r.json())); }
+  catch (e) { hataylaCik("Benzin/motorin alınamadı, dosya değiştirilmedi: " + e.message); }
   const { benzin, dizel, dizelKod } = sec;
   for (const [ad, yeni] of [["benzin", benzin], ["dizel", dizel]]) {
     const eski = onceki.fiyat[ad];
-    if (eski && Math.abs(yeni / eski - 1) > 0.35) { console.error(`${ad} fiyatı beklenmedik değişti (${eski} → ${yeni}); dosya değiştirilmedi`); process.exit(1); }
+    if (eski && Math.abs(yeni / eski - 1) > 0.35) hataylaCik(`${ad} fiyatı beklenmedik değişti (${eski} → ${yeni}); dosya değiştirilmedi`);
   }
   // LPG: hata benzin/motorin güncellemesini durdurmaz
   let lpg = null;
   try {
-    const r = await fetch(PO_URL, { headers: UA, signal: AbortSignal.timeout(30000) });
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    lpg = lpgOku(await r.text());
+    lpg = await dene("LPG", PO_URL, async r => lpgOku(await r.text()));
     const eski = onceki.fiyat.lpg;
     if (eski && Math.abs(lpg / eski - 1) > 0.35) throw new Error(`LPG fiyatı beklenmedik değişti (${eski} → ${lpg})`);
   } catch (e) { lpg = null; console.warn(`::warning::LPG güncellenemedi, eski değer (${onceki.fiyat.lpg}) kaldı: ${e.message}`); }
